@@ -127,62 +127,55 @@ class _ControlButton extends StatelessWidget {
             color: Colors.transparent,
             child: InkWell(
               onTap: onTap,
-              borderRadius: BorderRadius.circular(17),
+              borderRadius: BorderRadius.circular(14),
               child: Container(
-                height: 88,
+                height: 52,
+                padding: const EdgeInsets.symmetric(horizontal: 4),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [Color(0xFF182A43), Color(0xFF091323)],
                   ),
-                  borderRadius: BorderRadius.circular(17),
+                  borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: const Color(0xFF43546E)),
                   boxShadow: const [
                     BoxShadow(
                       color: Color(0x6600030B),
                       blurRadius: 10,
-                      offset: Offset(0, 5),
+                      offset: Offset(0, 3),
                     ),
                   ],
                 ),
-                child: Stack(
-                  clipBehavior: Clip.none,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Positioned.fill(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
-                            icon,
-                            color: accent,
-                            size: 28,
-                            shadows: [
-                              Shadow(
-                                color: accent.withValues(alpha: .42),
-                                blurRadius: 10,
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Color(0xFFD6DEEA),
-                                fontWeight: FontWeight.w700,
-                                fontSize: 10,
-                              ),
-                            ),
-                          ),
+                          Icon(icon, color: accent, size: 22),
                           if (costBadge != null) ...[
-                            const SizedBox(height: 3),
+                            const SizedBox(width: 5),
                             _CostBadgeChip(badge: costBadge!),
                           ],
                         ],
+                      ),
+                    ),
+                    const SizedBox(height: 1),
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          style: const TextStyle(
+                            color: Color(0xFFD6DEEA),
+                            fontWeight: FontWeight.w700,
+                            fontSize: 10.5,
+                          ),
+                        ),
                       ),
                     ),
                   ],

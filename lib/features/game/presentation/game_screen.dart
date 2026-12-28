@@ -30,6 +30,8 @@ import '../domain/level_result.dart';
 import '../domain/liquid_color_id.dart';
 import '../domain/mechanic_intro.dart';
 import '../domain/pour_result.dart';
+import 'premium/premium_pour.dart';
+import 'premium/premium_visuals.dart';
 import 'widgets/flow_combo_bar.dart';
 import 'widgets/game_controls.dart';
 import 'widgets/level_complete_overlay.dart';
@@ -77,6 +79,9 @@ class _GameScreenState extends ConsumerState<GameScreen>
   bool get _reducedMotion =>
       ref.read(progressRepositoryProvider).reducedAnimations;
 
+  bool get _premium =>
+      PremiumVisuals.program != null && !_accessibilityPatterns;
+
   bool get _accessibilityPatterns {
     final progress = ref.read(progressRepositoryProvider);
     final accessibility = progress is AccessibilityPreferences
@@ -89,6 +94,13 @@ class _GameScreenState extends ConsumerState<GameScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    if (PremiumVisuals.program == null) {
+      unawaited(
+        PremiumVisuals.load().then((_) {
+          if (mounted) setState(() {});
+        }),
+      );
+    }
     _pourController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 650),
@@ -193,167 +205,171 @@ class _GameScreenState extends ConsumerState<GameScreen>
       builder: (dialogContext) {
         final dialogL10n = dialogContext.l10n;
         return Dialog(
-        backgroundColor: Colors.transparent,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 28),
-        child: GlassPanel(
-          padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                intro.title(dialogL10n),
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: .3,
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 28),
+          child: GlassPanel(
+            padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  intro.title(dialogL10n),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: .3,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                canAfford
-                    ? dialogL10n.tipUnlockPaidBody
-                    : dialogL10n.tipUnlockAdBody,
-                textAlign: TextAlign.center,
-                softWrap: true,
-                style: const TextStyle(
-                  color: AppColors.textMuted,
-                  fontWeight: FontWeight.w600,
-                  height: 1.4,
+                const SizedBox(height: 10),
+                Text(
+                  canAfford
+                      ? dialogL10n.tipUnlockPaidBody
+                      : dialogL10n.tipUnlockAdBody,
+                  textAlign: TextAlign.center,
+                  softWrap: true,
+                  style: const TextStyle(
+                    color: AppColors.textMuted,
+                    fontWeight: FontWeight.w600,
+                    height: 1.4,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                decoration: BoxDecoration(
-                  color: const Color(0x332A1A00),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0x88FFC13A)),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      canAfford
-                          ? Icons.monetization_on_rounded
-                          : Icons.ondemand_video_rounded,
-                      color: canAfford
-                          ? const Color(0xFFFFC13A)
-                          : AppColors.cyan,
-                      size: 28,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      canAfford ? '$cost' : dialogL10n.ad,
-                      style: TextStyle(
+                const SizedBox(height: 16),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  decoration: BoxDecoration(
+                    color: const Color(0x332A1A00),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: const Color(0x88FFC13A)),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        canAfford
+                            ? Icons.monetization_on_rounded
+                            : Icons.ondemand_video_rounded,
                         color: canAfford
                             ? const Color(0xFFFFC13A)
                             : AppColors.cyan,
-                        fontSize: canAfford ? 28 : 22,
+                        size: 28,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        canAfford ? '$cost' : dialogL10n.ad,
+                        style: TextStyle(
+                          color: canAfford
+                              ? const Color(0xFFFFC13A)
+                              : AppColors.cyan,
+                          fontSize: canAfford ? 28 : 22,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      dialogL10n.yourBalance,
+                      style: const TextStyle(
+                        color: AppColors.textMuted,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const Icon(
+                      Icons.monetization_on_rounded,
+                      color: Color(0xFFFFC13A),
+                      size: 15,
+                    ),
+                    const SizedBox(width: 3),
+                    Text(
+                      '$balance',
+                      style: TextStyle(
+                        color: canAfford ? AppColors.text : AppColors.coral,
+                        fontSize: 12,
                         fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    Text(
+                      ' / $cost',
+                      style: const TextStyle(
+                        color: AppColors.textMuted,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    dialogL10n.yourBalance,
-                    style: const TextStyle(
-                      color: AppColors.textMuted,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const Icon(
-                    Icons.monetization_on_rounded,
-                    color: Color(0xFFFFC13A),
-                    size: 15,
-                  ),
-                  const SizedBox(width: 3),
-                  Text(
-                    '$balance',
-                    style: TextStyle(
-                      color: canAfford ? AppColors.text : AppColors.coral,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                  Text(
-                    ' / $cost',
-                    style: const TextStyle(
-                      color: AppColors.textMuted,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextButton(
-                      onPressed: () =>
-                          Navigator.pop(dialogContext, _TipUnlockChoice.cancel),
-                      child: Text(dialogL10n.cancel),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    flex: 2,
-                    child: FilledButton(
-                      onPressed: () => Navigator.pop(
-                        dialogContext,
-                        canAfford
-                            ? _TipUnlockChoice.pay
-                            : _TipUnlockChoice.watchAd,
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextButton(
+                        onPressed: () => Navigator.pop(
+                          dialogContext,
+                          _TipUnlockChoice.cancel,
+                        ),
+                        child: Text(dialogL10n.cancel),
                       ),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: canAfford
-                            ? const Color(0xFFFFC13A)
-                            : AppColors.cyan,
-                        foregroundColor: const Color(0xFF081018),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      flex: 2,
+                      child: FilledButton(
+                        onPressed: () => Navigator.pop(
+                          dialogContext,
+                          canAfford
+                              ? _TipUnlockChoice.pay
+                              : _TipUnlockChoice.watchAd,
+                        ),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: canAfford
+                              ? const Color(0xFFFFC13A)
+                              : AppColors.cyan,
+                          foregroundColor: const Color(0xFF081018),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              canAfford
+                                  ? Icons.monetization_on_rounded
+                                  : Icons.play_circle_filled_rounded,
+                              size: 18,
+                            ),
+                            const SizedBox(width: 5),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                canAfford
+                                    ? dialogL10n.payCost(cost)
+                                    : dialogL10n.watchAd,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            canAfford
-                                ? Icons.monetization_on_rounded
-                                : Icons.play_circle_filled_rounded,
-                            size: 18,
-                          ),
-                          const SizedBox(width: 5),
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              canAfford
-                                  ? dialogL10n.payCost(cost)
-                                  : dialogL10n.watchAd,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontWeight: FontWeight.w900),
-                            ),
-                          ),
-                        ],
-                      ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
-        ),
-      );
+        );
       },
     );
     if (choice == null || choice == _TipUnlockChoice.cancel || !mounted) {
@@ -490,7 +506,9 @@ class _GameScreenState extends ConsumerState<GameScreen>
   }
 
   void _synchronizePour() {
-    if (_committed || _pendingPour == null || _pourController.value < .54) {
+    if (_committed ||
+        _pendingPour == null ||
+        _pourController.value < (_premium ? PremiumPour.commitAt : .54)) {
       return;
     }
     _committed = true;
@@ -512,7 +530,11 @@ class _GameScreenState extends ConsumerState<GameScreen>
 
   Future<void> _playPour(PourResult result) async {
     _pourController.duration = Duration(
-      milliseconds: _reducedMotion ? 220 : 650,
+      milliseconds: _reducedMotion
+          ? 220
+          : _premium
+          ? 900 + result.move!.amount * 90
+          : 650,
     );
     setState(() {
       _pendingPour = result;
@@ -766,8 +788,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
 
   Future<void> _offerRewardedAssist({required _AssistKind kind}) async {
     final l10n = context.l10n;
-    final label =
-        kind == _AssistKind.hint ? l10n.assistHint : l10n.assistUndo;
+    final label = kind == _AssistKind.hint ? l10n.assistHint : l10n.assistUndo;
     final cost = kind == _AssistKind.hint
         ? GameEconomy.hintCoinCost
         : GameEconomy.undoCoinCost;
@@ -776,24 +797,24 @@ class _GameScreenState extends ConsumerState<GameScreen>
       builder: (dialogContext) {
         final dialogL10n = dialogContext.l10n;
         return AlertDialog(
-        backgroundColor: const Color(0xFF101A2E),
-        title: Text(dialogL10n.insufficientCoinsTitle(cost)),
-        content: Text(
-          dialogL10n.watchAdEarnAssist(label),
-          softWrap: true,
-          style: const TextStyle(color: AppColors.textMuted),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(dialogL10n.cancel),
+          backgroundColor: const Color(0xFF101A2E),
+          title: Text(dialogL10n.insufficientCoinsTitle(cost)),
+          content: Text(
+            dialogL10n.watchAdEarnAssist(label),
+            softWrap: true,
+            style: const TextStyle(color: AppColors.textMuted),
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(dialogL10n.watchAd),
-          ),
-        ],
-      );
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(dialogL10n.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(dialogL10n.watchAd),
+            ),
+          ],
+        );
       },
     );
     if (watch != true || !mounted) return;
@@ -837,13 +858,10 @@ class _GameScreenState extends ConsumerState<GameScreen>
     setState(() {});
     if (deducted > 0) {
       _showToast(
-        context.l10n.failureCredit(deducted, GameEconomy.coinDebtFloor,
-        ),
+        context.l10n.failureCredit(deducted, GameEconomy.coinDebtFloor),
       );
     } else if (rewards.isAtCoinDebtFloor) {
-      _showToast(
-        context.l10n.debtLimitToast(GameEconomy.coinDebtFloor),
-      );
+      _showToast(context.l10n.debtLimitToast(GameEconomy.coinDebtFloor));
     }
   }
 
@@ -909,27 +927,25 @@ class _GameScreenState extends ConsumerState<GameScreen>
       builder: (dialogContext) {
         final dialogL10n = dialogContext.l10n;
         return AlertDialog(
-        backgroundColor: const Color(0xFF101A2E),
-        title: Text(
-          dialogL10n.debtLimitTitle(GameEconomy.coinDebtFloor),
-        ),
-        content: Text(
-          dialogL10n.debtLimitBody,
-          softWrap: true,
-          style: const TextStyle(color: AppColors.textMuted),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(dialogL10n.cancel),
+          backgroundColor: const Color(0xFF101A2E),
+          title: Text(dialogL10n.debtLimitTitle(GameEconomy.coinDebtFloor)),
+          content: Text(
+            dialogL10n.debtLimitBody,
+            softWrap: true,
+            style: const TextStyle(color: AppColors.textMuted),
           ),
-          FilledButton.icon(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            icon: const Icon(Icons.ondemand_video_rounded),
-            label: Text(dialogL10n.watchAd),
-          ),
-        ],
-      );
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(dialogL10n.cancel),
+            ),
+            FilledButton.icon(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              icon: const Icon(Icons.ondemand_video_rounded),
+              label: Text(dialogL10n.watchAd),
+            ),
+          ],
+        );
       },
     );
     if (watch != true || !mounted) return false;
@@ -974,9 +990,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
 
   Future<void> _openSettings() async {
     _pauseGame();
-    await Navigator.of(
-      context,
-    ).push(
+    await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => const SettingsScreen(initialTab: 1),
       ),
@@ -1015,8 +1029,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
     _mixController.dispose();
     _heatController.dispose();
     _specialController.dispose();
-    ref.read(tempoControllerProvider.notifier).stop();
-    unawaited(ref.read(audioServiceProvider).stopEffects());
+    // PopScope already stopped the clock and sounds; ref is unusable here.
     super.dispose();
   }
 
@@ -1080,7 +1093,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
           child: Stack(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+                padding: const EdgeInsets.fromLTRB(6, 4, 6, 6),
                 child: Container(
                   decoration: BoxDecoration(
                     gradient: const RadialGradient(
@@ -1113,13 +1126,13 @@ class _GameScreenState extends ConsumerState<GameScreen>
                       _GameHeader(
                         level: game.currentLevel,
                         moves: game.moveCount,
+                        par: game.parMoves,
                         best: _previousBest,
                         coins: storedCoins,
                         flow: flow,
                         tempo: tempo,
                         paused: _isPaused,
                         onPause: _togglePause,
-                        onSettings: _openSettings,
                       ),
                       if (definition.hiddenTubeId != null ||
                           definition.frozenTubeId != null ||
@@ -1147,10 +1160,10 @@ class _GameScreenState extends ConsumerState<GameScreen>
                           builder: (context, constraints) =>
                               SingleChildScrollView(
                                 padding: const EdgeInsets.fromLTRB(
-                                  12,
+                                  10,
                                   2,
-                                  12,
-                                  5,
+                                  10,
+                                  4,
                                 ),
                                 child: ConstrainedBox(
                                   constraints: BoxConstraints(
@@ -1179,19 +1192,19 @@ class _GameScreenState extends ConsumerState<GameScreen>
                                         valveTubeId: definition.valveTubeId,
                                         bombTubeId: definition.bombTubeId,
                                         bombRemaining: bombRemaining,
+                                        movingTubes:
+                                            definition.movingEveryMoves > 0,
                                         movingLayoutShift: movingLayoutShift,
-                                        bottomTubeCount:
-                                            2 +
-                                            (definition.heatedTubeId == null
-                                                ? 0
-                                                : 1) +
-                                            (definition.valveTubeId == null
-                                                ? 0
-                                                : 1),
+                                        // Empty, heater and valve tubes.
+                                        bottomTubeCount: definition.tubes
+                                            .where((tube) => tube.isEmpty)
+                                            .length,
                                         pendingPour: _pendingPour,
                                         accessibilityPatterns:
                                             _accessibilityPatterns,
                                         reducedMotion: _reducedMotion,
+                                        premium: _premium,
+                                        maxHeight: constraints.maxHeight - 8,
                                         onTubeTap: _onTubeTap,
                                       ),
                                     ),
@@ -1201,44 +1214,24 @@ class _GameScreenState extends ConsumerState<GameScreen>
                         ),
                       ),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(9, 0, 9, 9),
-                        child: GlassPanel(
-                          padding: const EdgeInsets.fromLTRB(5, 8, 5, 7),
-                          borderRadius: BorderRadius.circular(20),
-                          child: Column(
-                            children: [
-                              GameControls(
-                                enabled: enabled,
-                                canUndo: game.history.isNotEmpty,
-                                canAddTube: !game.extraTubeUsed,
-                                hintEnabled:
-                                    game.hintUses < GameEconomy.maxHintsPerLevel,
-                                undoFree: game.freeUndosRemaining > 0,
-                                hintFree:
-                                    (rewardProgress?.freeHintTokens ?? 0) > 0,
-                                undoCostCoins: GameEconomy.undoCoinCost,
-                                hintCostCoins: GameEconomy.hintCoinCost,
-                                addTubeCount: game.extraTubeUsed ? 0 : 1,
-                                onUndo: () => unawaited(_undo()),
-                                onRestart: () => unawaited(_restartLevel()),
-                                onHint: () => unawaited(_useHint()),
-                                onAddTube: ref
-                                    .read(gameControllerProvider.notifier)
-                                    .addExtraTube,
-                              ),
-                              const SizedBox(height: 7),
-                              Text(
-                                context.l10n.headerMeta(game.parMoves),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Color(0xFF8593AA),
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
-                          ),
+                        padding: const EdgeInsets.fromLTRB(5, 2, 5, 7),
+                        child: GameControls(
+                          enabled: enabled,
+                          canUndo: game.history.isNotEmpty,
+                          canAddTube: !game.extraTubeUsed,
+                          hintEnabled:
+                              game.hintUses < GameEconomy.maxHintsPerLevel,
+                          undoFree: game.freeUndosRemaining > 0,
+                          hintFree: (rewardProgress?.freeHintTokens ?? 0) > 0,
+                          undoCostCoins: GameEconomy.undoCoinCost,
+                          hintCostCoins: GameEconomy.hintCoinCost,
+                          addTubeCount: game.extraTubeUsed ? 0 : 1,
+                          onUndo: () => unawaited(_undo()),
+                          onRestart: () => unawaited(_restartLevel()),
+                          onHint: () => unawaited(_useHint()),
+                          onAddTube: ref
+                              .read(gameControllerProvider.notifier)
+                              .addExtraTube,
                         ),
                       ),
                     ],
@@ -1293,14 +1286,17 @@ class _GameScreenState extends ConsumerState<GameScreen>
               if (game.status == GameStatus.failed)
                 _TimeUpOverlay(
                   onRetry: () => unawaited(_restartLevel()),
-                  onSkipWithAd: GameEconomy.canOfferLevelSkip(
-                    level: game.currentLevel,
-                    maxLevel: CampaignLevels.all.length,
-                    failureCount: progress.failureCountFor(game.currentLevel),
-                    alreadySkipped: progress.hasUsedLevelSkip(
-                      game.currentLevel,
-                    ),
-                  )
+                  onSkipWithAd:
+                      GameEconomy.canOfferLevelSkip(
+                        level: game.currentLevel,
+                        maxLevel: CampaignLevels.all.length,
+                        failureCount: progress.failureCountFor(
+                          game.currentLevel,
+                        ),
+                        alreadySkipped: progress.hasUsedLevelSkip(
+                          game.currentLevel,
+                        ),
+                      )
                       ? () => unawaited(_skipLevelWithAd())
                       : null,
                   reason: ref
@@ -1330,105 +1326,108 @@ class _GameHeader extends StatelessWidget {
   const _GameHeader({
     required this.level,
     required this.moves,
+    required this.par,
     required this.best,
     required this.coins,
     required this.flow,
     required this.tempo,
     required this.paused,
     required this.onPause,
-    required this.onSettings,
   });
 
   final int level;
   final int moves;
+  final int par;
   final int? best;
   final int coins;
   final FlowComboState flow;
   final TempoState tempo;
   final bool paused;
   final VoidCallback onPause;
-  final VoidCallback onSettings;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Padding(
-    padding: const EdgeInsets.fromLTRB(10, 9, 10, 4),
-    child: GlassPanel(
-      padding: const EdgeInsets.fromLTRB(9, 8, 9, 9),
-      borderRadius: BorderRadius.circular(19),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              PremiumCircleButton(
-                icon: paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
-                tooltip: paused ? l10n.resumeTooltip : l10n.pauseTooltip,
-                onPressed: onPause,
-              ),
-              const Spacer(),
-              Column(
-                children: [
-                  Text(
-                    l10n.levelNumber(level),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: -.3,
-                    ),
+      padding: const EdgeInsets.fromLTRB(6, 6, 6, 2),
+      child: GlassPanel(
+        padding: const EdgeInsets.fromLTRB(6, 5, 10, 6),
+        borderRadius: BorderRadius.circular(18),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                // Settings live in the pause menu.
+                PremiumCircleButton(
+                  icon: paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
+                  tooltip: paused ? l10n.resumeTooltip : l10n.pauseTooltip,
+                  onPressed: onPause,
+                ),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.levelNumber(level),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          height: 1.15,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -.2,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Row(
+                          children: [
+                            _HeaderStat(
+                              label: l10n.movesLabel,
+                              value: '$moves',
+                              suffix: '/$par',
+                              valueKey: const ValueKey('moves-counter'),
+                            ),
+                            if (best != null)
+                              _HeaderStat(
+                                label: l10n.bestLabel,
+                                value: '$best',
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 2),
-                  _TempoBadge(tempo: tempo, paused: paused),
-                ],
-              ),
-              const Spacer(),
-              const Icon(
-                Icons.monetization_on_rounded,
-                color: Color(0xFFFFC13A),
-                size: 17,
-              ),
-              const SizedBox(width: 3),
-              Text(
-                '$coins',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w900,
-                  color: coins < 0 ? AppColors.coral : AppColors.text,
                 ),
-              ),
-              const SizedBox(width: 7),
-              PremiumCircleButton(
-                icon: Icons.settings_rounded,
-                tooltip: l10n.settingsTooltip,
-                onPressed: onSettings,
-              ),
-            ],
-          ),
-          const SizedBox(height: 9),
-          Row(
-            children: [
-              Expanded(
-                child: _HeaderStat(
-                  label: l10n.movesLabel,
-                  value: '$moves',
-                  valueKey: const ValueKey('moves-counter'),
+                const SizedBox(width: 6),
+                _TempoBadge(tempo: tempo, paused: paused),
+                const SizedBox(width: 9),
+                const Icon(
+                  Icons.monetization_on_rounded,
+                  color: Color(0xFFFFC13A),
+                  size: 17,
                 ),
-              ),
-              Expanded(
-                child: _HeaderStat(
-                  label: l10n.bestLabel,
-                  value: '${best ?? '—'}',
+                const SizedBox(width: 3),
+                Text(
+                  '$coins',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w900,
+                    color: coins < 0 ? AppColors.coral : AppColors.text,
+                  ),
                 ),
-              ),
-              Expanded(flex: 2, child: FlowComboBar(flow: flow, compact: true)),
-            ],
-          ),
-        ],
+              ],
+            ),
+            const SizedBox(height: 5),
+            FlowComboBar(flow: flow, compact: true),
+          ],
+        ),
       ),
-    ),
-  );
+    );
   }
 }
 
@@ -1441,53 +1440,49 @@ class _TempoBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final color = !tempo.enabled
-        ? AppColors.mint
-        : tempo.isUrgent
-        ? AppColors.coral
-        : AppColors.cyan;
-    final label = paused
-        ? l10n.pause.toUpperCase()
-        : tempo.enabled
-        ? l10n.tempoBadge(tempo.difficulty.label(l10n), tempo.secondsRemaining,
-          )
-        : l10n.easyRelaxed;
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 220),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: .13),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: color.withValues(alpha: .72)),
-        boxShadow: tempo.isUrgent
-            ? [BoxShadow(color: color.withValues(alpha: .35), blurRadius: 10)]
-            : const [],
+    final color = tempo.isUrgent ? AppColors.coral : AppColors.cyan;
+    final label = tempo.enabled ? '${tempo.secondsRemaining}' : null;
+    // Relaxed games have no clock, so the badge would only take up space.
+    if (label == null) return const SizedBox.shrink();
+    return Semantics(
+      label: l10n.tempoBadge(
+        tempo.difficulty.label(l10n),
+        tempo.secondsRemaining,
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            paused
-                ? Icons.pause_rounded
-                : tempo.enabled
-                ? Icons.timer_rounded
-                : Icons.spa_rounded,
-            color: color,
-            size: 11,
-          ),
-          const SizedBox(width: 3),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
+      excludeSemantics: true,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: .13),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: color.withValues(alpha: .72)),
+          boxShadow: tempo.isUrgent
+              ? [BoxShadow(color: color.withValues(alpha: .35), blurRadius: 10)]
+              : const [],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              paused ? Icons.pause_rounded : Icons.timer_rounded,
               color: color,
-              fontSize: 8,
-              fontWeight: FontWeight.w900,
-              letterSpacing: .35,
+              size: 15,
             ),
-          ),
-        ],
+            const SizedBox(width: 3),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: color,
+                fontSize: 14,
+                fontWeight: FontWeight.w900,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1516,103 +1511,103 @@ class _MechanicStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return SizedBox(
-    height: 42,
-    child: ListView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.fromLTRB(14, 2, 14, 5),
-      children: [
-        if (definition.isBoss)
-          _MechanicChip(
-            icon: Icons.local_fire_department_rounded,
-            label: l10n.bossMovesLeft(
-              ((definition.moveLimit ?? moves) - moves).clamp(0, 99),
+      height: 42,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(14, 2, 14, 5),
+        children: [
+          if (definition.isBoss)
+            _MechanicChip(
+              icon: Icons.local_fire_department_rounded,
+              label: l10n.bossMovesLeft(
+                ((definition.moveLimit ?? moves) - moves).clamp(0, 99),
+              ),
+              color: AppColors.coral,
+              onTap: () => onMechanicTap(MechanicKind.boss),
             ),
-            color: AppColors.coral,
-            onTap: () => onMechanicTap(MechanicKind.boss),
-          ),
-        if (definition.hiddenTubeId != null)
-          _MechanicChip(
-            icon: Icons.visibility_off_rounded,
-            label: l10n.hiddenLiquid,
-            color: AppColors.violet,
-            onTap: () => onMechanicTap(MechanicKind.hidden),
-          ),
-        if (definition.frozenTubeId != null)
-          _MechanicChip(
-            icon: frozenActive
-                ? Icons.ac_unit_rounded
-                : Icons.water_drop_rounded,
-            label: frozenActive ? l10n.frozenTube : l10n.iceCleared,
-            color: AppColors.cyan,
-            onTap: () => onMechanicTap(MechanicKind.frozen),
-          ),
-        if (definition.lockedTubeId != null)
-          _MechanicChip(
-            icon: lockedActive ? Icons.lock_rounded : Icons.lock_open_rounded,
-            label: lockedActive ? l10n.lockedTube : l10n.lockOpened,
-            color: const Color(0xFFFFC34A),
-            onTap: () => onMechanicTap(MechanicKind.locked),
-          ),
-        if (definition.heatedTubeId != null)
-          _MechanicChip(
-            icon: Icons.local_fire_department_rounded,
-            label: definition.showHeatGuide
-                ? l10n.heatBurn(heatUnitsRemaining)
-                : l10n.heatTube(heatUnitsRemaining),
-            color: const Color(0xFFFF7A1A),
-            onTap: () => onMechanicTap(MechanicKind.heated),
-          ),
-        if (definition.portalTubeA != null)
-          _MechanicChip(
-            icon: Icons.sync_alt_rounded,
-            label: l10n.portalPair,
-            color: AppColors.cyan,
-            onTap: () => onMechanicTap(MechanicKind.portal),
-          ),
-        if (definition.valveTubeId != null)
-          _MechanicChip(
-            icon: Icons.arrow_downward_rounded,
-            label: l10n.oneWayValve,
-            color: const Color(0xFFFFC34A),
-            onTap: () => onMechanicTap(MechanicKind.valve),
-          ),
-        if (definition.bombTubeId != null)
-          _MechanicChip(
-            icon: Icons.timer_rounded,
-            label: l10n.bombCountdown(bombRemaining ?? 0),
-            color: AppColors.coral,
-            onTap: () => onMechanicTap(MechanicKind.bomb),
-          ),
-        if (definition.movingEveryMoves > 0)
-          _MechanicChip(
-            icon: Icons.swap_horiz_rounded,
-            label: l10n.movingEvery(definition.movingEveryMoves),
-            color: AppColors.violet,
-            onTap: () => onMechanicTap(MechanicKind.moving),
-          ),
-        if (definition.hasNarrowTube)
-          _MechanicChip(
-            icon: Icons.compress_rounded,
-            label: l10n.narrowTubeCap2,
-            color: const Color(0xFFFF8A5B),
-            onTap: () => onMechanicTap(MechanicKind.narrow),
-          ),
-        if (definition.mixRecipes.isNotEmpty && !definition.showMixGuide)
-          _MechanicChip(
-            icon: Icons.science_rounded,
-            label: l10n.hiddenMix,
-            color: AppColors.mint,
-            onTap: () => onMechanicTap(MechanicKind.mix),
-          ),
-        if (definition.showMixGuide)
-          for (final recipe in definition.mixRecipes)
-            _RecipeEquation(
-              recipe: recipe,
+          if (definition.hiddenTubeId != null)
+            _MechanicChip(
+              icon: Icons.visibility_off_rounded,
+              label: l10n.hiddenLiquid,
+              color: AppColors.violet,
+              onTap: () => onMechanicTap(MechanicKind.hidden),
+            ),
+          if (definition.frozenTubeId != null)
+            _MechanicChip(
+              icon: frozenActive
+                  ? Icons.ac_unit_rounded
+                  : Icons.water_drop_rounded,
+              label: frozenActive ? l10n.frozenTube : l10n.iceCleared,
+              color: AppColors.cyan,
+              onTap: () => onMechanicTap(MechanicKind.frozen),
+            ),
+          if (definition.lockedTubeId != null)
+            _MechanicChip(
+              icon: lockedActive ? Icons.lock_rounded : Icons.lock_open_rounded,
+              label: lockedActive ? l10n.lockedTube : l10n.lockOpened,
+              color: const Color(0xFFFFC34A),
+              onTap: () => onMechanicTap(MechanicKind.locked),
+            ),
+          if (definition.heatedTubeId != null)
+            _MechanicChip(
+              icon: Icons.local_fire_department_rounded,
+              label: definition.showHeatGuide
+                  ? l10n.heatBurn(heatUnitsRemaining)
+                  : l10n.heatTube(heatUnitsRemaining),
+              color: const Color(0xFFFF7A1A),
+              onTap: () => onMechanicTap(MechanicKind.heated),
+            ),
+          if (definition.portalTubeA != null)
+            _MechanicChip(
+              icon: Icons.sync_alt_rounded,
+              label: l10n.portalPair,
+              color: AppColors.cyan,
+              onTap: () => onMechanicTap(MechanicKind.portal),
+            ),
+          if (definition.valveTubeId != null)
+            _MechanicChip(
+              icon: Icons.arrow_downward_rounded,
+              label: l10n.oneWayValve,
+              color: const Color(0xFFFFC34A),
+              onTap: () => onMechanicTap(MechanicKind.valve),
+            ),
+          if (definition.bombTubeId != null)
+            _MechanicChip(
+              icon: Icons.timer_rounded,
+              label: l10n.bombCountdown(bombRemaining ?? 0),
+              color: AppColors.coral,
+              onTap: () => onMechanicTap(MechanicKind.bomb),
+            ),
+          if (definition.movingEveryMoves > 0)
+            _MechanicChip(
+              icon: Icons.swap_horiz_rounded,
+              label: l10n.movingEvery(definition.movingEveryMoves),
+              color: AppColors.violet,
+              onTap: () => onMechanicTap(MechanicKind.moving),
+            ),
+          if (definition.hasNarrowTube)
+            _MechanicChip(
+              icon: Icons.compress_rounded,
+              label: l10n.narrowTubeCap2,
+              color: const Color(0xFFFF8A5B),
+              onTap: () => onMechanicTap(MechanicKind.narrow),
+            ),
+          if (definition.mixRecipes.isNotEmpty && !definition.showMixGuide)
+            _MechanicChip(
+              icon: Icons.science_rounded,
+              label: l10n.hiddenMix,
+              color: AppColors.mint,
               onTap: () => onMechanicTap(MechanicKind.mix),
             ),
-      ],
-    ),
-  );
+          if (definition.showMixGuide)
+            for (final recipe in definition.mixRecipes)
+              _RecipeEquation(
+                recipe: recipe,
+                onTap: () => onMechanicTap(MechanicKind.mix),
+              ),
+        ],
+      ),
+    );
   }
 }
 
@@ -1734,10 +1729,16 @@ class _ColorDot extends StatelessWidget {
 }
 
 class _HeaderStat extends StatelessWidget {
-  const _HeaderStat({required this.label, required this.value, this.valueKey});
+  const _HeaderStat({
+    required this.label,
+    required this.value,
+    this.suffix,
+    this.valueKey,
+  });
 
   final String label;
   final String value;
+  final String? suffix;
   final Key? valueKey;
 
   @override
@@ -1759,6 +1760,15 @@ class _HeaderStat extends StatelessWidget {
           key: valueKey,
           style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900),
         ),
+        if (suffix != null)
+          Text(
+            suffix!,
+            style: const TextStyle(
+              color: Color(0xFFA9B3C4),
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
       ],
     ),
   );
@@ -1781,109 +1791,112 @@ class _PauseOverlay extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Positioned.fill(
-    child: ColoredBox(
-      color: const Color(0xD1050918),
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 380),
-            child: GlassPanel(
-              padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 74,
-                    height: 74,
-                    decoration: const BoxDecoration(
-                      color: Color(0x3322D3EE),
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(color: Color(0x8822D3EE), blurRadius: 26),
+      child: ColoredBox(
+        color: const Color(0xD1050918),
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 380),
+              child: GlassPanel(
+                padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 74,
+                      height: 74,
+                      decoration: const BoxDecoration(
+                        color: Color(0x3322D3EE),
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(color: Color(0x8822D3EE), blurRadius: 26),
+                        ],
+                      ),
+                      child: IconButton(
+                        tooltip: l10n.resumeTooltip,
+                        onPressed: onResume,
+                        icon: const Icon(
+                          Icons.play_arrow_rounded,
+                          color: AppColors.cyan,
+                          size: 48,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 13),
+                    Text(
+                      l10n.pausedTitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 21,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: .7,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      l10n.pausedBody,
+                      softWrap: true,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: AppColors.textMuted,
+                        fontSize: 12,
+                      ),
+                    ),
+                    const SizedBox(height: 17),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 48,
+                      child: FilledButton.icon(
+                        onPressed: onResume,
+                        icon: const Icon(Icons.play_arrow_rounded),
+                        label: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            l10n.resumeCta,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _PauseMenuButton(
+                            icon: Icons.settings_rounded,
+                            label: l10n.settings,
+                            onTap: onSettings,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _PauseMenuButton(
+                            icon: Icons.map_rounded,
+                            label: l10n.levels,
+                            onTap: onLevels,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _PauseMenuButton(
+                            icon: Icons.home_rounded,
+                            label: l10n.home,
+                            onTap: onHome,
+                          ),
+                        ),
                       ],
                     ),
-                    child: IconButton(
-                      tooltip: l10n.resumeTooltip,
-                      onPressed: onResume,
-                      icon: const Icon(
-                        Icons.play_arrow_rounded,
-                        color: AppColors.cyan,
-                        size: 48,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 13),
-                  Text(
-                    l10n.pausedTitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 21,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: .7,
-                    ),
-                  ),
-                  const SizedBox(height: 5),
-                  Text(
-                    l10n.pausedBody,
-                    softWrap: true,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
-                  ),
-                  const SizedBox(height: 17),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 48,
-                    child: FilledButton.icon(
-                      onPressed: onResume,
-                      icon: const Icon(Icons.play_arrow_rounded),
-                      label: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          l10n.resumeCta,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _PauseMenuButton(
-                          icon: Icons.settings_rounded,
-                          label: l10n.settings,
-                          onTap: onSettings,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _PauseMenuButton(
-                          icon: Icons.map_rounded,
-                          label: l10n.levels,
-                          onTap: onLevels,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _PauseMenuButton(
-                          icon: Icons.home_rounded,
-                          label: l10n.home,
-                          onTap: onHome,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
   }
 }
 
@@ -2144,7 +2157,8 @@ class _HeatBurst extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        l10n.colorClearedBonus(color.localizedName(l10n).toUpperCase(),
+                        l10n.colorClearedBonus(
+                          color.localizedName(l10n).toUpperCase(),
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -2217,7 +2231,8 @@ class _ColorMixBurst extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    l10n.colorBonusSeconds(color.localizedName(l10n).toUpperCase(),
+                    l10n.colorBonusSeconds(
+                      color.localizedName(l10n).toUpperCase(),
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -2265,9 +2280,7 @@ class _ComboBurst extends StatelessWidget {
                 ],
               ),
               child: Text(
-                combo >= 6
-                    ? l10n.legendaryFlow
-                    : l10n.flowMultiplier(combo),
+                combo >= 6 ? l10n.legendaryFlow : l10n.flowMultiplier(combo),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(

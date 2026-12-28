@@ -7,13 +7,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/services/feedback_service.dart';
 import '../../progress/data/progress_repository.dart';
 import '../data/campaign_levels.dart';
-import '../domain/game_move.dart';
+import '../domain/campaign_solver.dart';
 import '../domain/level_definition.dart';
 import '../domain/game_state.dart';
 import '../domain/game_status.dart';
 import '../domain/pour_result.dart';
 import '../domain/pour_rules.dart';
-import '../domain/puzzle_solver.dart';
 import '../domain/tube_model.dart';
 
 final gameControllerProvider = NotifierProvider<GameController, GameState>(
@@ -251,26 +250,19 @@ class GameController extends Notifier<GameState> {
       hintSourceId: null,
       hintDestinationId: null,
     );
-    List<GameMove>? solution;
+    SolverMove? hint;
     try {
-      if (_level.mixRecipes.isNotEmpty ||
-          _level.frozenTubeId != null ||
-          _level.lockedTubeId != null ||
-          _level.heatedTubeId != null ||
-          _level.portalTubeA != null ||
-          _level.valveTubeId != null ||
-          _level.bombTubeId != null ||
-          _level.hasNarrowTube) {
-        final hint = _quickAvailableHint(snapshot);
-        solution = hint == null ? null : [hint];
-      } else if (kIsWeb) {
-        final hint = const PuzzleSolver(maxNodes: 30000).quickHint(snapshot);
-        solution = hint == null ? null : [hint];
-      } else {
-        solution = await Isolate.run(
-          () => const PuzzleSolver(maxNodes: 30000).solve(snapshot),
-        );
-      }
+      final solver = CampaignSolver(
+        _level,
+        tubes: snapshot,
+        moveCount: state.moveCount,
+        heatRemaining: heatUnitsRemaining,
+      );
+      // The web has no isolates, so keep the search short there.
+      final result = kIsWeb
+          ? solver.solve(maxNodes: 8000)
+          : await _solveInBackground(solver);
+      hint = result.moves?.firstOrNull;
     } catch (_) {
       if (state.status == GameStatus.animating) {
         state = state.copyWith(status: GameStatus.playing);
@@ -279,11 +271,11 @@ class GameController extends Notifier<GameState> {
       return;
     }
     if (state.status != GameStatus.animating) return;
-    if (solution != null && solution.isNotEmpty) {
+    if (hint != null) {
       state = state.copyWith(
         status: GameStatus.playing,
-        hintSourceId: solution.first.sourceTubeId,
-        hintDestinationId: solution.first.destinationTubeId,
+        hintSourceId: hint.source,
+        hintDestinationId: hint.destination,
         hintUses: state.hintUses + 1,
       );
     } else {
@@ -292,42 +284,9 @@ class GameController extends Notifier<GameState> {
     }
   }
 
-  GameMove? _quickAvailableHint(List<TubeModel> tubes) {
-    if (_level.heatedTubeId != null && heatUnitsRemaining > 0) {
-      final wasteTube = tubes.cast<TubeModel?>().firstWhere(
-        (tube) => tube?.id.startsWith('waste-') ?? false,
-        orElse: () => null,
-      );
-      if (wasteTube != null && !wasteTube.isEmpty) {
-        final result = _rules.executePour(
-          tubes: tubes,
-          sourceTubeId: wasteTube.id,
-          destinationTubeId: _level.heatedTubeId!,
-          currentMoveCount: state.moveCount,
-        );
-        if (result.isSuccess) return result.move;
-      }
-    }
-    for (final source in tubes) {
-      if (source.id == _level.valveTubeId) continue;
-      if (isTubeFrozen(source.id) || isTubeLocked(source.id)) continue;
-      for (final destination in tubes) {
-        if (source.id == destination.id ||
-            isTubeFrozen(destination.id) ||
-            isTubeLocked(destination.id)) {
-          continue;
-        }
-        final result = _rules.executePour(
-          tubes: tubes,
-          sourceTubeId: source.id,
-          destinationTubeId: destination.id,
-          currentMoveCount: state.moveCount,
-        );
-        if (result.isSuccess) return result.move;
-      }
-    }
-    return null;
-  }
+  // Static so the isolate closure cannot capture the notifier.
+  static Future<SolverResult> _solveInBackground(CampaignSolver solver) =>
+      Isolate.run(() => solver.solve(maxNodes: 60000));
 
   void failLevel({GameFailureReason reason = GameFailureReason.time}) {
     if (state.status != GameStatus.playing) return;

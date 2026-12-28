@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../game/data/campaign_levels.dart';
 import '../../game/domain/game_economy.dart';
 import '../../settings/domain/game_difficulty.dart';
 
@@ -113,7 +114,7 @@ class SharedPreferencesProgressRepository
   final SharedPreferences _preferences;
 
   /// Campaign size used when developer mode forces a full unlock.
-  static const developerUnlockLevel = 50;
+  static const developerUnlockLevel = CampaignLevels.count;
 
   @override
   int get highestUnlockedLevel {
@@ -217,7 +218,7 @@ class SharedPreferencesProgressRepository
     if (currentBest == null || moves < currentBest) {
       await _preferences.setInt('bestMoves.$level', moves);
     }
-    final nextUnlocked = (level + 1).clamp(1, 50);
+    final nextUnlocked = (level + 1).clamp(1, CampaignLevels.count);
     if (nextUnlocked > highestUnlockedLevel) {
       await _preferences.setInt('highestLevel', nextUnlocked);
     }

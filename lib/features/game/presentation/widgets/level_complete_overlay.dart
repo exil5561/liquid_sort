@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../data/campaign_levels.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/widgets/glass_panel.dart';
 import '../../../../l10n/l10n_extensions.dart';
@@ -364,7 +365,7 @@ class _LevelCompleteOverlayState extends State<LevelCompleteOverlay>
                                 label: FittedBox(
                                   fit: BoxFit.scaleDown,
                                   child: Text(
-                                    widget.level == 50
+                                    widget.level == CampaignLevels.count
                                         ? l10n.goToLevels
                                         : l10n.continueNext,
                                     maxLines: 1,

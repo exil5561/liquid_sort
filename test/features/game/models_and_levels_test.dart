@@ -63,7 +63,7 @@ void main() {
     }
   });
 
-  test('ordered levels are replaced by narrow buffer tubes', () {
+  test('narrow levels include a two-unit buffer tube', () {
     for (final number in const [18, 28, 39, 45, 50]) {
       final level = CampaignLevels.byNumber(number);
       expect(level.hasNarrowTube, isTrue);

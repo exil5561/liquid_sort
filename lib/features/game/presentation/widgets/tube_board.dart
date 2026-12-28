@@ -7,6 +7,8 @@ import '../../domain/game_state.dart';
 import '../../domain/pour_result.dart';
 import '../animations/pour_animation_state.dart';
 import '../painters/liquid_stream_painter.dart';
+import '../premium/premium_tube_board.dart';
+import '../premium/premium_visuals.dart';
 import 'glass_tube_widget.dart';
 
 class TubeBoard extends StatelessWidget {
@@ -29,11 +31,14 @@ class TubeBoard extends StatelessWidget {
     this.valveTubeId,
     this.bombTubeId,
     this.bombRemaining,
+    this.movingTubes = false,
     this.movingLayoutShift = 0,
     this.ambientAnimation = kAlwaysDismissedAnimation,
     this.invalidTubeId,
     this.accessibilityPatterns = false,
     this.reducedMotion = false,
+    this.premium = false,
+    this.maxHeight = double.infinity,
   });
 
   final GameState gameState;
@@ -53,14 +58,50 @@ class TubeBoard extends StatelessWidget {
   final String? valveTubeId;
   final String? bombTubeId;
   final int? bombRemaining;
+  final bool movingTubes;
   final int movingLayoutShift;
   final PourResult? pendingPour;
   final bool accessibilityPatterns;
   final bool reducedMotion;
+
+  /// Draws the 2.5D tubes, if the device can.
+  final bool premium;
+
+  /// Visible height; the board shrinks to fit it without scrolling.
+  final double maxHeight;
   final ValueChanged<String> onTubeTap;
 
   @override
   Widget build(BuildContext context) {
+    final program = PremiumVisuals.program;
+    // Colour-blind patterns only exist in the classic tubes.
+    if (premium && program != null && !accessibilityPatterns) {
+      return PremiumTubeBoard(
+        program: program,
+        gameState: gameState,
+        pourAnimation: animation,
+        shakeAnimation: shakeAnimation,
+        celebrationAnimation: celebrationAnimation,
+        celebratingTubeId: celebratingTubeId,
+        invalidTubeId: invalidTubeId,
+        bottomTubeCount: bottomTubeCount,
+        pendingPour: pendingPour,
+        reducedMotion: reducedMotion,
+        maxHeight: maxHeight,
+        onTubeTap: onTubeTap,
+        frozenTubeIds: frozenTubeIds,
+        lockedTubeId: lockedTubeId,
+        hiddenTubeId: hiddenTubeId,
+        heatedTubeId: heatedTubeId,
+        portalTubeA: portalTubeA,
+        portalTubeB: portalTubeB,
+        valveTubeId: valveTubeId,
+        bombTubeId: bombTubeId,
+        bombRemaining: bombRemaining,
+        movingTubes: movingTubes,
+        movingLayoutShift: movingLayoutShift,
+      );
+    }
     return LayoutBuilder(
       builder: (context, constraints) {
         final count = gameState.tubes.length;
@@ -82,7 +123,9 @@ class TubeBoard extends StatelessWidget {
         const verticalGap = 25.0;
         final maxWidth =
             (constraints.maxWidth - horizontalGap * (columns - 1)) / columns;
-        final tubeWidth = maxWidth.clamp(30.0, 56.0);
+        final fitHeight =
+            (maxHeight - (rows - 1) * verticalGap - 18) / rows / 3.14;
+        final tubeWidth = math.min(maxWidth, fitHeight).clamp(26.0, 64.0);
         final tubeHeight = tubeWidth * 3.14;
         final boardHeight = rows * tubeHeight + (rows - 1) * verticalGap + 18;
         final positions = <Offset>[];

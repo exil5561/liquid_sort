@@ -25,53 +25,43 @@ class FlowComboBar extends StatelessWidget {
             (flow.currentMultiplier - 1) / 5,
           )!;
     if (compact) {
-      return AnimatedContainer(
-        duration: const Duration(milliseconds: 240),
-        height: 38,
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFF15314A), Color(0xFF081524)],
-          ),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: color.withValues(alpha: .65)),
-          boxShadow: [
-            BoxShadow(color: color.withValues(alpha: .14), blurRadius: 10),
-          ],
-        ),
+      // A slim line under the header; the multiplier appears once it matters.
+      return SizedBox(
+        height: 12,
         child: Row(
           children: [
-            Text(
-              flow.isLegendary
-                  ? l10n.legendaryFlow
-                  : l10n.flowMultiplier(flow.currentMultiplier),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: flow.currentMultiplier >= 4
-                    ? const Color(0xFFFFD166)
-                    : color,
-                fontSize: 11,
-                fontWeight: FontWeight.w900,
-                letterSpacing: .3,
-              ),
-            ),
-            const SizedBox(width: 9),
             Expanded(
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(5),
+                borderRadius: BorderRadius.circular(3),
                 child: TweenAnimationBuilder<double>(
                   tween: Tween(end: flow.progressToNext),
                   duration: const Duration(milliseconds: 320),
                   builder: (context, value, child) => LinearProgressIndicator(
                     value: value,
-                    minHeight: 5,
+                    minHeight: 4,
                     color: const Color(0xFFFFB719),
                     backgroundColor: const Color(0xFF28344A),
                   ),
                 ),
               ),
             ),
+            if (flow.currentMultiplier > 1) ...[
+              const SizedBox(width: 8),
+              Text(
+                flow.isLegendary
+                    ? l10n.legendaryFlow
+                    : l10n.flowMultiplier(flow.currentMultiplier),
+                maxLines: 1,
+                style: TextStyle(
+                  color: flow.currentMultiplier >= 4
+                      ? const Color(0xFFFFD166)
+                      : color,
+                  fontSize: 10,
+                  height: 1.1,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ],
           ],
         ),
       );

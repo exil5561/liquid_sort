@@ -6,7 +6,7 @@ Tüplerdeki renkli sıvıları dökerek her tüpü tek renge ayır. İlerleyen s
 
 ## Özellikler
 
-- Kampanya: 50 seviye
+- Kampanya: 200 seviye (çözücüyle doğrulanmış; üretmek için `dart run tool/generate_levels.dart`)
 - Mekanikler: mix, hidden, frozen, locked, heated, portal, bomb, valve, moving, narrow (dar tüp)
 - Undo / restart, ipucu (solver), yıldız puanlama
 - Progress kaydı (`shared_preferences`)
