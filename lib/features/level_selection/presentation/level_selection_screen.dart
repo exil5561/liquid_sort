@@ -22,13 +22,47 @@ class LevelSelectionScreen extends ConsumerStatefulWidget {
 }
 
 class _LevelSelectionScreenState extends ConsumerState<LevelSelectionScreen> {
+  static const _perPage = 20;
+  late int _page;
+  late final PageController _pages;
+  int get _currentPage =>
+      (ref
+              .read(progressRepositoryProvider)
+              .highestUnlockedLevel
+              .clamp(1, CampaignLevels.count) -
+          1) ~/
+      _perPage;
+  @override
+  void initState() {
+    super.initState();
+    _page = _currentPage;
+    _pages = PageController(initialPage: _page);
+  }
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    super.dispose();
+  }
+
+  void _go(int page) {
+    _pages.animateToPage(
+      page,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
   Future<void> _openLevel(int level) async {
     ref.read(audioServiceProvider).startMusic();
     ref.read(audioServiceProvider).play(GameSound.button);
+    final before = _currentPage;
     await Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => GameScreen(level: level)));
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    setState(() {});
+    if (_currentPage != before) _go(_currentPage);
   }
 
   @override
@@ -60,34 +94,26 @@ class _LevelSelectionScreenState extends ConsumerState<LevelSelectionScreen> {
                           onPressed: () => Navigator.of(context).pop(),
                         ),
                         const SizedBox(width: 11),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: Image.asset(
-                            'assets/images/progress_crown_badge.png',
-                            width: 45,
-                            height: 45,
-                            fit: BoxFit.cover,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                l10n.levelMapTitle,
+                                l10n.levels,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: Theme.of(context).textTheme.titleLarge,
                               ),
                               Text(
-                                l10n.levelsCompletedProgress(completed.length, totalLevels,
+                                l10n.levelsCompletedProgress(
+                                  completed.length,
+                                  totalLevels,
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   color: AppColors.textMuted,
-                                  fontSize: 10,
+                                  fontSize: 12,
                                 ),
                               ),
                             ],
@@ -120,117 +146,129 @@ class _LevelSelectionScreenState extends ConsumerState<LevelSelectionScreen> {
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 7),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: SizedBox(
-                  height: 66,
-                  width: double.infinity,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      Image.asset(
-                        'assets/images/special_mechanics_showcase.png',
-                        fit: BoxFit.cover,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                IconButton(
+                  tooltip: MaterialLocalizations.of(
+                    context,
+                  ).previousPageTooltip,
+                  onPressed: _page == 0 ? null : () => _go(_page - 1),
+                  icon: const Icon(Icons.chevron_left_rounded),
+                ),
+                SizedBox(
+                  width: 150,
+                  child: TextButton(
+                    onPressed: () => _go(_currentPage),
+                    child: Text(
+                      '${_page * _perPage + 1}  –  ${((_page + 1) * _perPage).clamp(1, totalLevels)}',
+                      textDirection: TextDirection.ltr,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 18,
                       ),
-                      const DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [Color(0xAA061027), Color(0x22061027)],
-                          ),
-                        ),
-                      ),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 14),
-                          child: Text(
-                            l10n.newExperimentsBanner,
-                            softWrap: true,
-                            style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w900,
-                              color: Colors.white,
-                              shadows: [Shadow(blurRadius: 8)],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
-              ),
+                IconButton(
+                  tooltip: MaterialLocalizations.of(context).nextPageTooltip,
+                  onPressed: (_page + 1) * _perPage >= totalLevels
+                      ? null
+                      : () => _go(_page + 1),
+                  icon: const Icon(Icons.chevron_right_rounded),
+                ),
+              ],
             ),
             Expanded(
-              child: GridView.builder(
-                padding: const EdgeInsets.fromLTRB(16, 5, 16, 18),
-                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                  maxCrossAxisExtent: 104,
-                  mainAxisSpacing: 13,
-                  crossAxisSpacing: 13,
-                  childAspectRatio: .95,
+              child: PageView.builder(
+                controller: _pages,
+                onPageChanged: (page) => setState(() => _page = page),
+                itemCount: (totalLevels / _perPage).ceil(),
+                itemBuilder: (context, page) => Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 530),
+                    child: LayoutBuilder(
+                      builder: (context, box) => GridView.builder(
+                        key: PageStorageKey('chapter-$page'),
+                        padding: const EdgeInsets.fromLTRB(14, 6, 14, 16),
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 4,
+                          mainAxisSpacing: 10,
+                          crossAxisSpacing: 9,
+                          mainAxisExtent: ((box.maxHeight - 64) / 5).clamp(
+                            76.0,
+                            126.0,
+                          ),
+                        ),
+                        itemCount: (totalLevels - page * _perPage).clamp(
+                          0,
+                          _perPage,
+                        ),
+                        itemBuilder: (context, index) {
+                          final level = page * _perPage + index + 1;
+                          final isUnlocked = level <= unlocked;
+                          final isCompleted = completed.contains(level);
+                          final best = progress.bestMovesFor(level);
+                          final definition = CampaignLevels.byNumber(level);
+                          return _LevelTile(
+                            level: level,
+                            isCurrent: level == unlocked,
+                            isUnlocked: isUnlocked,
+                            isCompleted: isCompleted,
+                            playLabel: l10n.play,
+                            stars: rewards != null
+                                ? rewards.starsFor(level)
+                                : !isCompleted
+                                ? 0
+                                : best != null && best <= definition.parMoves
+                                ? 3
+                                : 2,
+                            mechanicIcon: definition.isBoss
+                                ? Icons.local_fire_department_rounded
+                                : definition.bombTubeId != null
+                                ? Icons.timer_rounded
+                                : definition.portalTubeA != null
+                                ? Icons.sync_alt_rounded
+                                : definition.valveTubeId != null
+                                ? Icons.arrow_downward_rounded
+                                : definition.movingEveryMoves > 0
+                                ? Icons.swap_horiz_rounded
+                                : definition.hasNarrowTube
+                                ? Icons.compress_rounded
+                                : definition.mixRecipes.isNotEmpty
+                                ? Icons.science_rounded
+                                : definition.heatedTubeId != null
+                                ? Icons.local_fire_department_rounded
+                                : definition.frozenTubeId != null
+                                ? Icons.ac_unit_rounded
+                                : definition.lockedTubeId != null
+                                ? Icons.lock_rounded
+                                : definition.hiddenTubeId != null
+                                ? Icons.visibility_off_rounded
+                                : null,
+                            mechanicColor: definition.isBoss
+                                ? AppColors.coral
+                                : definition.bombTubeId != null
+                                ? AppColors.coral
+                                : definition.portalTubeA != null
+                                ? AppColors.cyan
+                                : definition.valveTubeId != null
+                                ? const Color(0xFFFFC34A)
+                                : definition.hasNarrowTube
+                                ? const Color(0xFFFF8A5B)
+                                : definition.mixRecipes.isNotEmpty
+                                ? AppColors.mint
+                                : definition.heatedTubeId != null
+                                ? const Color(0xFFFF7A1A)
+                                : AppColors.cyan,
+                            onTap: isUnlocked ? () => _openLevel(level) : null,
+                          );
+                        },
+                      ),
+                    ),
+                  ),
                 ),
-                itemCount: totalLevels,
-                itemBuilder: (context, index) {
-                  final level = index + 1;
-                  final isUnlocked = level <= unlocked;
-                  final isCompleted = completed.contains(level);
-                  final best = progress.bestMovesFor(level);
-                  final definition = CampaignLevels.byNumber(level);
-                  return _LevelTile(
-                    level: level,
-                    isUnlocked: isUnlocked,
-                    isCompleted: isCompleted,
-                    playLabel: l10n.play,
-                    stars: rewards != null
-                        ? rewards.starsFor(level)
-                        : !isCompleted
-                        ? 0
-                        : best != null && best <= definition.parMoves
-                        ? 3
-                        : 2,
-                    mechanicIcon: definition.isBoss
-                        ? Icons.local_fire_department_rounded
-                        : definition.bombTubeId != null
-                        ? Icons.timer_rounded
-                        : definition.portalTubeA != null
-                        ? Icons.sync_alt_rounded
-                        : definition.valveTubeId != null
-                        ? Icons.arrow_downward_rounded
-                        : definition.movingEveryMoves > 0
-                        ? Icons.swap_horiz_rounded
-                        : definition.hasNarrowTube
-                        ? Icons.compress_rounded
-                        : definition.mixRecipes.isNotEmpty
-                        ? Icons.science_rounded
-                        : definition.heatedTubeId != null
-                        ? Icons.local_fire_department_rounded
-                        : definition.frozenTubeId != null
-                        ? Icons.ac_unit_rounded
-                        : definition.lockedTubeId != null
-                        ? Icons.lock_rounded
-                        : definition.hiddenTubeId != null
-                        ? Icons.visibility_off_rounded
-                        : null,
-                    mechanicColor: definition.isBoss
-                        ? AppColors.coral
-                        : definition.bombTubeId != null
-                        ? AppColors.coral
-                        : definition.portalTubeA != null
-                        ? AppColors.cyan
-                        : definition.valveTubeId != null
-                        ? const Color(0xFFFFC34A)
-                        : definition.hasNarrowTube
-                        ? const Color(0xFFFF8A5B)
-                        : definition.mixRecipes.isNotEmpty
-                        ? AppColors.mint
-                        : definition.heatedTubeId != null
-                        ? const Color(0xFFFF7A1A)
-                        : AppColors.cyan,
-                    onTap: isUnlocked ? () => _openLevel(level) : null,
-                  );
-                },
               ),
             ),
             PremiumBottomBar(
@@ -301,7 +339,7 @@ class _HeaderReward extends StatelessWidget {
       Icon(icon, color: color, size: 18),
       Text(
         value,
-        style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900),
+        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900),
       ),
     ],
   );
@@ -310,6 +348,7 @@ class _HeaderReward extends StatelessWidget {
 class _LevelTile extends StatelessWidget {
   const _LevelTile({
     required this.level,
+    required this.isCurrent,
     required this.isUnlocked,
     required this.isCompleted,
     required this.playLabel,
@@ -320,6 +359,7 @@ class _LevelTile extends StatelessWidget {
   });
 
   final int level;
+  final bool isCurrent;
   final bool isUnlocked;
   final bool isCompleted;
   final String playLabel;
@@ -329,67 +369,115 @@ class _LevelTile extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => InkWell(
-    key: ValueKey('level-$level'),
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(20),
-    child: GlassPanel(
-      padding: const EdgeInsets.all(8),
-      borderRadius: BorderRadius.circular(20),
-      child: AnimatedOpacity(
-        opacity: isUnlocked ? 1 : .45,
-        duration: const Duration(milliseconds: 200),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (isUnlocked)
-              Text(
-                '$level',
-                style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w900,
-                ),
-              )
-            else
-              const Icon(Icons.lock_rounded, color: AppColors.textMuted),
-            const SizedBox(height: 3),
-            if (mechanicIcon != null)
-              Icon(mechanicIcon, color: mechanicColor, size: 14)
-            else
-              const SizedBox(height: 14),
-            const SizedBox(height: 3),
-            if (isCompleted)
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(
-                  3,
-                  (index) => Icon(
-                    Icons.star_rounded,
-                    size: 14,
-                    color: index < stars
-                        ? const Color(0xFFFFD35C)
-                        : const Color(0xFF3C466E),
-                  ),
-                ),
-              )
-            else if (isUnlocked)
-              FittedBox(
+  Widget build(BuildContext context) {
+    final accent = isCurrent
+        ? AppColors.cyan
+        : isCompleted
+        ? const Color(0xFF969EFF)
+        : Colors.white24;
+    final l = context.l10n;
+    return Semantics(
+      button: true,
+      enabled: isUnlocked,
+      selected: isCurrent,
+      label:
+          '${l.levelNumber(level)} ${isUnlocked
+              ? isCompleted
+                    ? "$stars ★"
+                    : playLabel
+              : l.locked}',
+      onTap: onTap,
+      excludeSemantics: true,
+      child: Material(
+        color: Colors.transparent,
+        child: Ink(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(21),
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: isCurrent
+                  ? const [Color(0xFF087CA0), Color(0xFF0A416E)]
+                  : isCompleted
+                  ? const [Color(0xFF504FA1), Color(0xFF2F2F74)]
+                  : const [Color(0xAB28285B), Color(0xAA171A47)],
+            ),
+            border: Border.all(color: accent, width: isCurrent ? 2 : 1),
+            boxShadow: _currentGlow(),
+          ),
+          child: InkWell(
+            key: ValueKey('level-$level'),
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(21),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 5),
+              child: FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(
-                  playLabel,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.cyan,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 1,
-                  ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '$level',
+                      style: TextStyle(
+                        color: isUnlocked
+                            ? Colors.white
+                            : const Color(0xFFAEAED4),
+                        fontSize: 24,
+                        fontWeight: FontWeight.w900,
+                        height: 1.1,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    if (isCompleted)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: List.generate(
+                          3,
+                          (i) => Icon(
+                            Icons.star_rounded,
+                            size: 18,
+                            color: i < stars
+                                ? const Color(0xFFFFD051)
+                                : Colors.white24,
+                          ),
+                        ),
+                      )
+                    else if (isUnlocked)
+                      const Icon(
+                        Icons.play_circle_fill_rounded,
+                        color: AppColors.cyan,
+                        size: 22,
+                      )
+                    else
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.lock_rounded,
+                            color: Colors.white38,
+                            size: 15,
+                          ),
+                          if (mechanicIcon != null) ...[
+                            const SizedBox(width: 4),
+                            Icon(
+                              mechanicIcon,
+                              color: mechanicColor.withValues(alpha: .8),
+                              size: 15,
+                            ),
+                          ],
+                        ],
+                      ),
+                  ],
                 ),
               ),
-          ],
+            ),
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
+
+  List<BoxShadow>? _currentGlow() => isCurrent
+      ? [const BoxShadow(color: Color(0x550CEAD8), blurRadius: 14)]
+      : null;
 }

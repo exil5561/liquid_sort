@@ -8,6 +8,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../l10n/l10n_extensions.dart';
 import '../../domain/game_move.dart';
 import '../../domain/game_state.dart';
+import '../widgets/guide.dart';
 import '../../domain/pour_result.dart';
 import '../../domain/tube_model.dart';
 import '../widgets/glass_tube_widget.dart' show TubeCelebrationPainter;
@@ -23,6 +24,7 @@ class PremiumTubeBoard extends StatefulWidget {
     super.key,
     required this.program,
     required this.gameState,
+    this.guideId,
     required this.pourAnimation,
     required this.shakeAnimation,
     required this.celebrationAnimation,
@@ -48,6 +50,7 @@ class PremiumTubeBoard extends StatefulWidget {
 
   final ui.FragmentProgram program;
   final GameState gameState;
+  final String? guideId;
   final Animation<double> pourAnimation;
   final Animation<double> shakeAnimation;
   final Animation<double> celebrationAnimation;
@@ -286,9 +289,23 @@ class _PremiumTubeBoardState extends State<PremiumTubeBoard>
                     selected:
                         widget.gameState.selectedTubeId == tubes[index].id,
                     label: context.l10n.tubeSemantics(
-                      tubes[index].id,
+                      '${index + 1}',
                       tubes[index].liquids.length,
                     ),
+                    value: [
+                      if (tubes[index].id == widget.hiddenTubeId)
+                        context.l10n.hiddenLiquid,
+                      for (final color in tubes[index].liquids.reversed.take(
+                        tubes[index].id == widget.hiddenTubeId
+                            ? 1
+                            : tubes[index].capacity,
+                      ))
+                        color.localizedName(context.l10n),
+                      if (widget.lockedTubeId == tubes[index].id)
+                        context.l10n.lockedTube,
+                      if (widget.frozenTubeIds.contains(tubes[index].id))
+                        context.l10n.frozenTube,
+                    ].join(', '),
                     child: GestureDetector(
                       key: ValueKey('tube-${tubes[index].id}'),
                       behavior: HitTestBehavior.opaque,
@@ -296,6 +313,21 @@ class _PremiumTubeBoardState extends State<PremiumTubeBoard>
                     ),
                   ),
                 ),
+              for (var i = 0; i < tubes.length; i++)
+                if (tubes[i].id == widget.guideId)
+                  GuideHand(
+                    key: ValueKey('guide-${tubes[i].id}'),
+                    position:
+                        layout.positions[i] +
+                        Offset(
+                          0,
+                          size.height -
+                              _geometryOf(layout, tubes[i]).size.height,
+                        ),
+                    tube: _geometryOf(layout, tubes[i]).size,
+                    contents: tubes[i],
+                    still: widget.reducedMotion,
+                  ),
             ],
           ),
         );

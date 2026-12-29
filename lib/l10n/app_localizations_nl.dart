@@ -255,8 +255,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get difficultyHard => 'Moeilijk';
 
   @override
-  String get difficultyEasyDesc =>
-      'Geen tijdsdruk • minder munten • meer interstitials';
+  String get difficultyEasyDesc => 'Geen tijdsdruk • minder munten';
 
   @override
   String get difficultyNormalDesc => 'Gematigde timer, lichte druk';
@@ -910,6 +909,16 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get noMovesLeft => 'Geen zetten meer';
+
+  @override
+  String get noSolutionLeft => 'Geen oplossing meer';
+
+  @override
+  String get deadEndHint =>
+      'Zo kun je het level niet afmaken. Maak je laatste zet ongedaan of probeer het opnieuw.';
+
+  @override
   String get noHintAvailable => 'Geen nuttige hint nu.';
 
   @override
@@ -1159,4 +1168,68 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get developerModeDisable => 'Ontwikkelaarsmodus uitschakelen';
+
+  @override
+  String get privacyPolicy => 'Privacybeleid';
+
+  @override
+  String get aboutUs => 'Over ons';
+
+  @override
+  String get aboutStudio =>
+      'Wij zijn het team achter Liquid Sort Puzzle. In Canada maken we mobiele games en communicatieapps.';
+
+  @override
+  String get otherProducts => 'Onze andere producten';
+
+  @override
+  String get esimstepDescription => 'Data en bellen op reis';
+
+  @override
+  String get vonuqDescription => 'Mobiele intercom';
+
+  @override
+  String get icbcDescription =>
+      'Oefenen voor het theorie-examen in British Columbia';
+
+  @override
+  String get sendFastMailDescription => 'Geautomatiseerde e-mailmarketing';
+
+  @override
+  String get guidePick => 'Tik op een buis om de bovenste kleur te kiezen.';
+
+  @override
+  String get guideEmpty => 'Tik op een lege buis.';
+
+  @override
+  String get guideMatch => 'Giet op dezelfde kleur.';
+
+  @override
+  String get guideGoal => 'Vul elke buis met één kleur.';
+
+  @override
+  String get hexaDescription => 'Zeshoekpuzzel';
+
+  @override
+  String get galaxy => 'Heelal';
+
+  @override
+  String get ocean => 'Oceaan';
+
+  @override
+  String get sunset => 'Avondrood';
+
+  @override
+  String get reportAd => 'Advertentie melden';
+
+  @override
+  String get adPrivacyOptions => 'Privacyopties voor advertenties';
+
+  @override
+  String get adPrivacyBody =>
+      'Je voortgang en instellingen blijven op je apparaat. Google AdMob kan je IP-adres, apparaat-ID’s, advertentie-interacties en diagnostische gegevens verwerken om niet-gepersonaliseerde advertenties te tonen, de prestaties te meten en fraude te voorkomen.';
+
+  @override
+  String get privacyBody =>
+      'Het spel verzamelt geen persoonsgegevens. Voortgang en voorkeuren blijven op je apparaat. Wis de appgegevens om ze te verwijderen.';
 }

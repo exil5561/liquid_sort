@@ -46,4 +46,13 @@ app.*.map.json
 
 # Local signing secrets (never commit)
 .secrets/
+*.p8
+*.p12
+*.pem
+*.mobileprovision
+/build-draft-env/
+/release/ios/__pycache__/
+/release/ios/store/*.zip
+/release/ios/store/Intro-*.png
+/release/ios/store/*.jpg
 

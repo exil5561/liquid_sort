@@ -78,7 +78,8 @@ class TempoController extends Notifier<TempoState> {
     return const TempoState.disabled();
   }
 
-  void start(int parMoves, {bool boss = false}) {
+  void start(int parMoves, {bool boss = false, bool practice = false}) {
+    _freezeTimer?.cancel();
     _timer?.cancel();
     unawaited(ref.read(audioServiceProvider).setUrgency(false));
     final progress = ref.read(progressRepositoryProvider);
@@ -88,7 +89,7 @@ class TempoController extends Notifier<TempoState> {
     final difficulty =
         difficultyPreferences?.difficulty ??
         (progress.tempoEnabled ? GameDifficulty.normal : GameDifficulty.easy);
-    if (difficulty == GameDifficulty.easy) {
+    if (practice || difficulty == GameDifficulty.easy) {
       state = const TempoState.disabled();
       return;
     }

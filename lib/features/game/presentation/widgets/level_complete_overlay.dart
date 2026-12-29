@@ -17,8 +17,8 @@ class LevelCompleteOverlay extends StatefulWidget {
     required this.parMoves,
     required this.onNext,
     required this.onLevels,
-    this.result,
     this.onDoubleReward,
+    this.result,
   });
 
   final int level;
@@ -27,7 +27,7 @@ class LevelCompleteOverlay extends StatefulWidget {
   final LevelResult? result;
   final VoidCallback onNext;
   final VoidCallback onLevels;
-  final Future<int?> Function()? onDoubleReward;
+  final VoidCallback? onDoubleReward;
 
   @override
   State<LevelCompleteOverlay> createState() => _LevelCompleteOverlayState();
@@ -39,7 +39,6 @@ class _LevelCompleteOverlayState extends State<LevelCompleteOverlay>
   late final AnimationController _coinController;
   late int _coinFrom;
   late int _coinTo;
-  bool _doubling = false;
 
   @override
   void initState() {
@@ -90,19 +89,6 @@ class _LevelCompleteOverlayState extends State<LevelCompleteOverlay>
     _intro.dispose();
     _coinController.dispose();
     super.dispose();
-  }
-
-  Future<void> _doubleReward() async {
-    if (_doubling || widget.onDoubleReward == null) return;
-    setState(() => _doubling = true);
-    final doubledTotal = await widget.onDoubleReward!();
-    if (!mounted) return;
-    if (doubledTotal != null) {
-      _coinFrom = _displayedCoins;
-      _coinTo = doubledTotal;
-      _coinController.forward(from: 0);
-    }
-    setState(() => _doubling = false);
   }
 
   @override
@@ -159,7 +145,9 @@ class _LevelCompleteOverlayState extends State<LevelCompleteOverlay>
                                 colors: [Color(0xFFFFE59B), Color(0xFFFFB423)],
                               ).createShader(bounds),
                               child: Text(
-                                l10n.perfect,
+                                stars == 3
+                                    ? l10n.perfect
+                                    : l10n.levelCompleted(widget.level),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
@@ -171,12 +159,13 @@ class _LevelCompleteOverlayState extends State<LevelCompleteOverlay>
                               ),
                             ),
                             const SizedBox(height: 4),
-                            Text(
-                              l10n.levelCompleted(widget.level),
-                              style: const TextStyle(
-                                color: AppColors.textMuted,
+                            if (stars == 3)
+                              Text(
+                                l10n.levelCompleted(widget.level),
+                                style: const TextStyle(
+                                  color: AppColors.textMuted,
+                                ),
                               ),
-                            ),
                             const SizedBox(height: 13),
                             AnimatedBuilder(
                               animation: _intro,
@@ -194,8 +183,7 @@ class _LevelCompleteOverlayState extends State<LevelCompleteOverlay>
                             ),
                             const SizedBox(height: 12),
                             Text(
-                              l10n.movesAndPar(widget.moves, widget.parMoves,
-                              ),
+                              l10n.movesAndPar(widget.moves, widget.parMoves),
                               style: const TextStyle(
                                 color: AppColors.text,
                                 fontWeight: FontWeight.w800,
@@ -216,7 +204,7 @@ class _LevelCompleteOverlayState extends State<LevelCompleteOverlay>
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
                                       color: Color(0xFFFFD166),
-                                      fontSize: 10,
+                                      fontSize: 12,
                                       fontWeight: FontWeight.w900,
                                       letterSpacing: .8,
                                     ),
@@ -297,7 +285,8 @@ class _LevelCompleteOverlayState extends State<LevelCompleteOverlay>
                                       Padding(
                                         padding: const EdgeInsets.only(top: 3),
                                         child: Text(
-                                          l10n.assistancePenalty(result.reward.assistancePenalty,
+                                          l10n.assistancePenalty(
+                                            result.reward.assistancePenalty,
                                           ),
                                           style: const TextStyle(
                                             color: Color(0xFFFF8A9B),
@@ -309,44 +298,6 @@ class _LevelCompleteOverlayState extends State<LevelCompleteOverlay>
                                   ],
                                 ),
                               ),
-                              if (!result.reward.isDoubled &&
-                                  widget.onDoubleReward != null) ...[
-                                const SizedBox(height: 9),
-                                SizedBox(
-                                  width: double.infinity,
-                                  height: 45,
-                                  child: FilledButton.icon(
-                                    onPressed: _doubling ? null : _doubleReward,
-                                    style: FilledButton.styleFrom(
-                                      backgroundColor: const Color(0xFFC56D08),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(14),
-                                      ),
-                                    ),
-                                    icon: _doubling
-                                        ? const SizedBox.square(
-                                            dimension: 17,
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 2,
-                                            ),
-                                          )
-                                        : const Icon(
-                                            Icons.ondemand_video_rounded,
-                                          ),
-                                    label: FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      child: Text(
-                                        l10n.doubleReward,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.w900,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
                             ],
                             const SizedBox(height: 14),
                             SizedBox(
@@ -355,7 +306,12 @@ class _LevelCompleteOverlayState extends State<LevelCompleteOverlay>
                               child: FilledButton.icon(
                                 key: const ValueKey('next-level-button'),
                                 style: FilledButton.styleFrom(
-                                  backgroundColor: const Color(0xFF0876B7),
+                                  backgroundColor: const Color(0xFF50E4CA),
+                                  foregroundColor: const Color(0xFF092E4C),
+                                  textStyle: const TextStyle(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w900,
+                                  ),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(17),
                                   ),
@@ -377,6 +333,31 @@ class _LevelCompleteOverlayState extends State<LevelCompleteOverlay>
                                 ),
                               ),
                             ),
+                            if (widget.onDoubleReward != null &&
+                                result != null &&
+                                result.reward.subtotal > 0 &&
+                                !result.reward.isDoubled)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 8),
+                                child: OutlinedButton.icon(
+                                  key: const ValueKey('double-reward-button'),
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: const Color(0xFFFFD166),
+                                    side: const BorderSide(
+                                      color: Color(0x88FFD166),
+                                    ),
+                                    minimumSize: const Size.fromHeight(48),
+                                  ),
+                                  onPressed: widget.onDoubleReward,
+                                  icon: const Icon(
+                                    Icons.ondemand_video_rounded,
+                                  ),
+                                  label: Text(
+                                    '${l10n.watchAd} • ${l10n.doubleReward}',
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
+                              ),
                             TextButton(
                               onPressed: widget.onLevels,
                               child: Text(l10n.backToLevelSelect),
@@ -449,16 +430,14 @@ class _ResultGrid extends StatelessWidget {
         children: [
           Row(
             children: [
-              _item(l10n.bestLabel, '${result.previousBest ?? '—'}'),
-              _item(l10n.flowCombo, 'x${result.highestFlowCombo}'),
-            ],
-          ),
-          const Divider(height: 13, color: Color(0x284E64A5)),
-          Row(
-            children: [
-              _item(l10n.undo, '${result.undoUses}'),
-              _item(l10n.hint, '${result.hintUses}'),
-              _item(l10n.extraTube, result.extraTubeUsed ? '1' : '0'),
+              _item(
+                l10n.bestLabel,
+                '${result.isNewBest ? result.movesUsed : result.previousBest}',
+              ),
+              _item(l10n.flowCombo, '×${result.highestFlowCombo}'),
+              if (result.undoUses > 0) _item(l10n.undo, '${result.undoUses}'),
+              if (result.hintUses > 0) _item(l10n.hint, '${result.hintUses}'),
+              if (result.extraTubeUsed) _item(l10n.extraTube, '1'),
             ],
           ),
         ],
@@ -476,7 +455,7 @@ class _ResultGrid extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           label,
-          style: const TextStyle(color: AppColors.textMuted, fontSize: 9),
+          style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
         ),
       ],
     ),
@@ -494,27 +473,32 @@ class _AchievementChip extends StatelessWidget {
     return Tooltip(
       message: achievement.id.description(l10n),
       child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-      decoration: BoxDecoration(
-        color: const Color(0x33456CE8),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0x555D7EFF)),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        decoration: BoxDecoration(
+          color: const Color(0x33456CE8),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: const Color(0x555D7EFF)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(_iconFor(achievement.id), color: AppColors.cyan, size: 13),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                achievement.id.title(l10n),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(_iconFor(achievement.id), color: AppColors.cyan, size: 13),
-          const SizedBox(width: 4),
-          Text(
-            achievement.id.title(l10n),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w800),
-          ),
-        ],
-      ),
-    ),
-  );
+    );
   }
 
   IconData _iconFor(AchievementId id) => switch (id) {

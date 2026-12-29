@@ -255,8 +255,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get difficultyHard => 'Difícil';
 
   @override
-  String get difficultyEasyDesc =>
-      'Sem pressão de tempo • menos moedas • mais anúncios intersticiais';
+  String get difficultyEasyDesc => 'Sem pressão de tempo • menos moedas';
 
   @override
   String get difficultyNormalDesc => 'Timer moderado, pressão leve';
@@ -911,6 +910,16 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get noMovesLeft => 'Sem jogadas';
+
+  @override
+  String get noSolutionLeft => 'Sem solução';
+
+  @override
+  String get deadEndHint =>
+      'Não é possível concluir a fase nesta posição. Desfaça a última jogada ou tente de novo.';
+
+  @override
   String get noHintAvailable => 'Nenhuma dica útil agora.';
 
   @override
@@ -1159,6 +1168,70 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get developerModeDisable => 'Desativar modo desenvolvedor';
+
+  @override
+  String get privacyPolicy => 'Política de privacidade';
+
+  @override
+  String get aboutUs => 'Sobre nós';
+
+  @override
+  String get aboutStudio =>
+      'Somos a equipa por trás do Liquid Sort Puzzle. Criamos jogos para telemóvel e aplicações de comunicação no Canadá.';
+
+  @override
+  String get otherProducts => 'Os nossos outros produtos';
+
+  @override
+  String get esimstepDescription => 'Dados e chamadas em viagem';
+
+  @override
+  String get vonuqDescription => 'Intercomunicador móvel';
+
+  @override
+  String get icbcDescription =>
+      'Preparação para o exame de código na Colúmbia Britânica';
+
+  @override
+  String get sendFastMailDescription => 'Automação de email marketing';
+
+  @override
+  String get guidePick => 'Toque num tubo para selecionar a cor do topo.';
+
+  @override
+  String get guideEmpty => 'Agora toque num tubo vazio.';
+
+  @override
+  String get guideMatch => 'Despeje sobre a mesma cor.';
+
+  @override
+  String get guideGoal => 'Encha cada tubo com uma única cor.';
+
+  @override
+  String get hexaDescription => 'Puzzle hexagonal';
+
+  @override
+  String get galaxy => 'Galáxia';
+
+  @override
+  String get ocean => 'Oceano';
+
+  @override
+  String get sunset => 'Pôr do sol';
+
+  @override
+  String get reportAd => 'Denunciar um anúncio';
+
+  @override
+  String get adPrivacyOptions => 'Privacidade dos anúncios';
+
+  @override
+  String get adPrivacyBody =>
+      'O progresso e as definições ficam no dispositivo. O Google AdMob pode tratar o endereço IP, identificadores do dispositivo, interações com anúncios e dados de diagnóstico para apresentar anúncios não personalizados, medir o desempenho e prevenir fraudes.';
+
+  @override
+  String get privacyBody =>
+      'O jogo não recolhe dados pessoais. O progresso e as preferências ficam no dispositivo. Limpe os dados da aplicação para apagá-los.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -1412,8 +1485,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get difficultyHard => 'Difícil';
 
   @override
-  String get difficultyEasyDesc =>
-      'Sem pressão de tempo • menos moedas • mais anúncios intersticiais';
+  String get difficultyEasyDesc => 'Sem pressão de tempo • menos moedas';
 
   @override
   String get difficultyNormalDesc => 'Timer moderado, pressão leve';
@@ -2068,6 +2140,16 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   }
 
   @override
+  String get noMovesLeft => 'Sem jogadas';
+
+  @override
+  String get noSolutionLeft => 'Sem solução';
+
+  @override
+  String get deadEndHint =>
+      'Não é possível concluir a fase nesta posição. Desfaça a última jogada ou tente de novo.';
+
+  @override
   String get noHintAvailable => 'Nenhuma dica útil agora.';
 
   @override
@@ -2316,4 +2398,68 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get developerModeDisable => 'Desativar modo desenvolvedor';
+
+  @override
+  String get privacyPolicy => 'Política de privacidade';
+
+  @override
+  String get aboutUs => 'Sobre nós';
+
+  @override
+  String get aboutStudio =>
+      'Somos a equipa por trás do Liquid Sort Puzzle. Criamos jogos para telemóvel e aplicações de comunicação no Canadá.';
+
+  @override
+  String get otherProducts => 'Os nossos outros produtos';
+
+  @override
+  String get esimstepDescription => 'Dados e chamadas em viagem';
+
+  @override
+  String get vonuqDescription => 'Intercomunicador móvel';
+
+  @override
+  String get icbcDescription =>
+      'Preparação para o exame de código na Colúmbia Britânica';
+
+  @override
+  String get sendFastMailDescription => 'Automação de email marketing';
+
+  @override
+  String get guidePick => 'Toque num tubo para selecionar a cor do topo.';
+
+  @override
+  String get guideEmpty => 'Agora toque num tubo vazio.';
+
+  @override
+  String get guideMatch => 'Despeje sobre a mesma cor.';
+
+  @override
+  String get guideGoal => 'Encha cada tubo com uma única cor.';
+
+  @override
+  String get hexaDescription => 'Puzzle hexagonal';
+
+  @override
+  String get galaxy => 'Galáxia';
+
+  @override
+  String get ocean => 'Oceano';
+
+  @override
+  String get sunset => 'Pôr do sol';
+
+  @override
+  String get reportAd => 'Denunciar um anúncio';
+
+  @override
+  String get adPrivacyOptions => 'Privacidade dos anúncios';
+
+  @override
+  String get adPrivacyBody =>
+      'O progresso e as configurações ficam no dispositivo. O Google AdMob pode tratar o endereço IP, identificadores do dispositivo, interações com anúncios e dados de diagnóstico para apresentar anúncios não personalizados, medir o desempenho e prevenir fraudes.';
+
+  @override
+  String get privacyBody =>
+      'O jogo não recolhe dados pessoais. O progresso e as preferências ficam no dispositivo. Limpe os dados da aplicação para apagá-los.';
 }

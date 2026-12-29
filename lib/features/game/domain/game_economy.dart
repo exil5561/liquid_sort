@@ -2,12 +2,14 @@ abstract final class GameEconomy {
   static const hintCoinCost = 10;
   static const undoCoinCost = 5;
   static const maxHintsPerLevel = 5;
+
   /// Cost to re-open a mechanic tip after the free first-time intro.
   static const mechanicTipReplayCost = 50;
 
   /// Charged on time-up / bomb / move-limit fail and on restart.
   static const failurePenaltyCoins = 5;
-  /// Balance may go into debt down to this floor; then retry needs an ad.
+
+  /// Balance may go into debt down to this floor; retry stays available.
   static const coinDebtFloor = -10;
 
   static const dailyRewardCoins = <int>[20, 30, 40, 50, 70, 90, 120];
@@ -44,10 +46,10 @@ abstract final class GameEconomy {
     return level >= 5 && level % 5 == 0;
   }
 
-  /// Fail overlay offers a rewarded-ad skip after this many fails on a level.
+  /// Fail overlay offers a skip after this many fails on a level.
   static const skipOfferAfterFailures = 2;
 
-  /// Whether the fail screen may offer "watch ad → skip to next level".
+  /// Whether the fail screen may offer a skip to the next level.
   static bool canOfferLevelSkip({
     required int level,
     required int maxLevel,

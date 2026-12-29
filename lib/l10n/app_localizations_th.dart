@@ -254,8 +254,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get difficultyHard => 'ยาก';
 
   @override
-  String get difficultyEasyDesc =>
-      'ไม่มีแรงกดเวลา • เหรียญน้อย • โฆษณาเต็มจอมากขึ้น';
+  String get difficultyEasyDesc => 'ไม่มีแรงกดเวลา • เหรียญน้อย';
 
   @override
   String get difficultyNormalDesc => 'ตัวจับเวลาปานกลาง กดดันเล็กน้อย';
@@ -891,6 +890,16 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String get noMovesLeft => 'ไม่มีตาเดินเหลือ';
+
+  @override
+  String get noSolutionLeft => 'ไม่มีทางแก้แล้ว';
+
+  @override
+  String get deadEndHint =>
+      'ไม่สามารถผ่านด่านจากตำแหน่งนี้ได้ ลองย้อนกลับหนึ่งตาหรือเริ่มใหม่';
+
+  @override
   String get noHintAvailable => 'ไม่มีคำใบ้ที่ใช้ได้ตอนนี้';
 
   @override
@@ -1132,4 +1141,66 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get developerModeDisable => 'ปิดโหมดนักพัฒนา';
+
+  @override
+  String get privacyPolicy => 'นโยบายความเป็นส่วนตัว';
+
+  @override
+  String get aboutUs => 'เกี่ยวกับเรา';
+
+  @override
+  String get aboutStudio => 'เราพัฒนาเกมมือถือและแอปสื่อสารในแคนาดา';
+
+  @override
+  String get otherProducts => 'ผลิตภัณฑ์อื่นของเรา';
+
+  @override
+  String get esimstepDescription => 'เน็ตและโทรระหว่างเดินทาง';
+
+  @override
+  String get vonuqDescription => 'อินเตอร์คอมบนมือถือ';
+
+  @override
+  String get icbcDescription => 'เตรียมสอบใบขับขี่ใน BC';
+
+  @override
+  String get sendFastMailDescription => 'การตลาดอีเมลอัตโนมัติ';
+
+  @override
+  String get guidePick => 'แตะหลอดเพื่อเลือกสีบนสุด';
+
+  @override
+  String get guideEmpty => 'แตะหลอดเปล่า';
+
+  @override
+  String get guideMatch => 'เทลงบนสีเดียวกัน';
+
+  @override
+  String get guideGoal => 'เติมแต่ละหลอดให้เต็มด้วยสีเดียว';
+
+  @override
+  String get hexaDescription => 'ปริศนาหกเหลี่ยม';
+
+  @override
+  String get galaxy => 'กาแล็กซี';
+
+  @override
+  String get ocean => 'มหาสมุทร';
+
+  @override
+  String get sunset => 'อาทิตย์ตก';
+
+  @override
+  String get reportAd => 'รายงานโฆษณา';
+
+  @override
+  String get adPrivacyOptions => 'ตัวเลือกความเป็นส่วนตัวของโฆษณา';
+
+  @override
+  String get adPrivacyBody =>
+      'ความคืบหน้าและการตั้งค่าจะเก็บไว้ในอุปกรณ์ Google AdMob อาจประมวลผลที่อยู่ IP ตัวระบุอุปกรณ์ การโต้ตอบกับโฆษณา และข้อมูลการวินิจฉัยเพื่อแสดงโฆษณาที่ไม่ได้ปรับให้เหมาะกับแต่ละบุคคล วัดผล และป้องกันการฉ้อโกง';
+
+  @override
+  String get privacyBody =>
+      'เกมไม่เก็บข้อมูลส่วนตัว ความคืบหน้าและการตั้งค่าอยู่ในอุปกรณ์ ล้างข้อมูลแอปเพื่อลบออก';
 }

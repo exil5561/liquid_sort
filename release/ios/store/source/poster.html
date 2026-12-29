@@ -1,0 +1,27 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="node_modules/@fontsource/fredoka/700.css">
+<link rel="stylesheet" href="frame.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#110963}
+main{position:absolute;left:0;top:0;transform-origin:top left;overflow:hidden;isolation:isolate}
+main>*{position:absolute}
+.back{width:100%;height:100%;object-fit:cover;inset:0}
+.art{object-fit:contain;filter:drop-shadow(0 9px 9px #21085244)}
+.star{background:#fff;border-radius:50%;box-shadow:0 0 9px 2px white,0 0 16px 6px var(--light)}
+.flash{overflow:visible;filter:drop-shadow(0 0 11px var(--light))}
+.title{overflow:visible;filter:drop-shadow(0 10px 2px #22096163) drop-shadow(0px 0px 22px #ffffff52)}
+.title text{font-family:Fredoka;font-weight:700;text-anchor:middle;stroke-linejoin:round;paint-order:stroke fill;letter-spacing:.009em}
+.hardware{transform-origin:50% 50%;filter:drop-shadow(0px 16px 10px #09064677) drop-shadow(0px 30px 36px #1004417a)}
+.status{position:absolute;top:0;left:0;height:auto}
+.status svg{height:auto}
+.screen>img{width:100%;height:100%;display:block}
+.home{height:1%;max-height:10px;bottom:1.05%}
+.pad .home{height:5px;bottom:.6%;width:20%;left:40%}
+.pad .frame{padding:5px}.pad .bezel{border-radius:calc(var(--r) - 5px)}
+.pad .screen{border-radius:calc(var(--r) - 5px - var(--pad))}
+</style>
+<main></main>
+<script src="status.js"></script>
+<script src="layout.js"></script>

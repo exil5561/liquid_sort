@@ -257,8 +257,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get difficultyHard => 'Schwer';
 
   @override
-  String get difficultyEasyDesc =>
-      'Kein Zeitdruck • weniger Münzen • mehr Interstitial-Werbung';
+  String get difficultyEasyDesc => 'Kein Zeitdruck • weniger Münzen';
 
   @override
   String get difficultyNormalDesc => 'Moderater Timer, leichter Druck';
@@ -914,6 +913,16 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get noMovesLeft => 'Keine Züge mehr';
+
+  @override
+  String get noSolutionLeft => 'Keine Lösung mehr';
+
+  @override
+  String get deadEndHint =>
+      'So kannst du das Level nicht abschließen. Nimm den letzten Zug zurück oder versuche es erneut.';
+
+  @override
   String get noHintAvailable => 'Gerade kein hilfreicher Tipp.';
 
   @override
@@ -1163,4 +1172,68 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get developerModeDisable => 'Entwicklermodus deaktivieren';
+
+  @override
+  String get privacyPolicy => 'Datenschutzerklärung';
+
+  @override
+  String get aboutUs => 'Über uns';
+
+  @override
+  String get aboutStudio =>
+      'Wir sind das Team hinter Liquid Sort Puzzle. In Kanada entwickeln wir mobile Spiele und Kommunikations-Apps.';
+
+  @override
+  String get otherProducts => 'Weitere Produkte von uns';
+
+  @override
+  String get esimstepDescription => 'Mobile Daten und Anrufe auf Reisen';
+
+  @override
+  String get vonuqDescription => 'Mobile Gegensprechanlage';
+
+  @override
+  String get icbcDescription =>
+      'Führerschein-Theorieprüfung in British Columbia';
+
+  @override
+  String get sendFastMailDescription => 'Automatisiertes E-Mail-Marketing';
+
+  @override
+  String get guidePick => 'Tippe auf ein Glas, um die obere Farbe zu wählen.';
+
+  @override
+  String get guideEmpty => 'Tippe auf ein leeres Glas.';
+
+  @override
+  String get guideMatch => 'Gieße auf dieselbe Farbe.';
+
+  @override
+  String get guideGoal => 'Eine Farbe pro vollem Glas.';
+
+  @override
+  String get hexaDescription => 'Sechseckpuzzle';
+
+  @override
+  String get galaxy => 'Galaxie';
+
+  @override
+  String get ocean => 'Ozean';
+
+  @override
+  String get sunset => 'Abendrot';
+
+  @override
+  String get reportAd => 'Werbung melden';
+
+  @override
+  String get adPrivacyOptions => 'Datenschutz bei Werbung';
+
+  @override
+  String get adPrivacyBody =>
+      'Fortschritt und Einstellungen bleiben auf deinem Gerät. Google AdMob kann IP-Adresse, Gerätekennungen, Anzeigeninteraktionen und Diagnosedaten verarbeiten, um nicht personalisierte Werbung zu schalten, ihre Wirkung zu messen und Betrug zu verhindern.';
+
+  @override
+  String get privacyBody =>
+      'Das Spiel erfasst keine persönlichen Daten. Spielstand und Einstellungen bleiben lokal. Lösche die App-Daten, um sie zu entfernen.';
 }

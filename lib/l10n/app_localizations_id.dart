@@ -254,8 +254,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get difficultyHard => 'Sulit';
 
   @override
-  String get difficultyEasyDesc =>
-      'Tanpa tekanan waktu • koin lebih sedikit • iklan interstisial lebih banyak';
+  String get difficultyEasyDesc => 'Tanpa tekanan waktu • koin lebih sedikit';
 
   @override
   String get difficultyNormalDesc => 'Timer sedang, tekanan ringan';
@@ -906,6 +905,16 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get noMovesLeft => 'Langkah habis';
+
+  @override
+  String get noSolutionLeft => 'Tidak ada solusi';
+
+  @override
+  String get deadEndHint =>
+      'Level ini tidak bisa diselesaikan dari posisi ini. Batalkan langkah terakhir atau coba lagi.';
+
+  @override
   String get noHintAvailable => 'Tidak ada petunjuk berguna saat ini.';
 
   @override
@@ -1154,4 +1163,67 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get developerModeDisable => 'Nonaktifkan mode pengembang';
+
+  @override
+  String get privacyPolicy => 'Kebijakan privasi';
+
+  @override
+  String get aboutUs => 'Tentang kami';
+
+  @override
+  String get aboutStudio =>
+      'Kami membuat gim seluler dan aplikasi komunikasi di Kanada.';
+
+  @override
+  String get otherProducts => 'Produk kami lainnya';
+
+  @override
+  String get esimstepDescription => 'Data dan panggilan saat bepergian';
+
+  @override
+  String get vonuqDescription => 'Interkom seluler';
+
+  @override
+  String get icbcDescription => 'Latihan ujian mengemudi di BC';
+
+  @override
+  String get sendFastMailDescription => 'Otomasi pemasaran email';
+
+  @override
+  String get guidePick => 'Ketuk tabung untuk memilih warna teratas.';
+
+  @override
+  String get guideEmpty => 'Ketuk tabung kosong.';
+
+  @override
+  String get guideMatch => 'Tuang ke warna yang sama.';
+
+  @override
+  String get guideGoal => 'Isi setiap tabung dengan satu warna.';
+
+  @override
+  String get hexaDescription => 'Teka-teki heksagon';
+
+  @override
+  String get galaxy => 'Galaksi';
+
+  @override
+  String get ocean => 'Laut';
+
+  @override
+  String get sunset => 'Senja';
+
+  @override
+  String get reportAd => 'Laporkan iklan';
+
+  @override
+  String get adPrivacyOptions => 'Opsi privasi iklan';
+
+  @override
+  String get adPrivacyBody =>
+      'Progres dan pengaturan tersimpan di perangkat. Google AdMob dapat memproses alamat IP, pengenal perangkat, interaksi iklan dan data diagnostik untuk menampilkan iklan yang tidak dipersonalisasi, mengukur kinerjanya dan mencegah penipuan.';
+
+  @override
+  String get privacyBody =>
+      'Gim tidak mengumpulkan data pribadi. Progres dan pengaturan tersimpan di perangkat. Hapus data aplikasi untuk menghapusnya.';
 }

@@ -254,8 +254,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get difficultyHard => 'Hard';
 
   @override
-  String get difficultyEasyDesc =>
-      'No time pressure • fewer coins • more interstitial ads';
+  String get difficultyEasyDesc => 'No time pressure • fewer coins';
 
   @override
   String get difficultyNormalDesc => 'Moderate timer, light pressure';
@@ -909,6 +908,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get noMovesLeft => 'No moves left';
+
+  @override
+  String get noSolutionLeft => 'No solution left';
+
+  @override
+  String get deadEndHint =>
+      'You can’t finish from this position. Undo your last move or try again.';
+
+  @override
   String get noHintAvailable => 'No useful hint right now.';
 
   @override
@@ -1156,4 +1165,67 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get developerModeDisable => 'Disable developer mode';
+
+  @override
+  String get privacyPolicy => 'Privacy Policy';
+
+  @override
+  String get aboutUs => 'About us';
+
+  @override
+  String get aboutStudio =>
+      'We’re the team behind Liquid Sort Puzzle. We make mobile games and communication apps in Canada.';
+
+  @override
+  String get otherProducts => 'Our other products';
+
+  @override
+  String get esimstepDescription => 'Travel data and calling';
+
+  @override
+  String get vonuqDescription => 'Mobile intercom';
+
+  @override
+  String get icbcDescription => 'BC driving knowledge test prep';
+
+  @override
+  String get sendFastMailDescription => 'Email marketing automation';
+
+  @override
+  String get guidePick => 'Tap a tube to pick its top color.';
+
+  @override
+  String get guideEmpty => 'Now tap an empty tube.';
+
+  @override
+  String get guideMatch => 'Pour onto the matching color.';
+
+  @override
+  String get guideGoal => 'Fill each tube with one color.';
+
+  @override
+  String get hexaDescription => 'Hexagon puzzle';
+
+  @override
+  String get galaxy => 'Galaxy';
+
+  @override
+  String get ocean => 'Ocean';
+
+  @override
+  String get sunset => 'Sunset';
+
+  @override
+  String get reportAd => 'Report an ad';
+
+  @override
+  String get adPrivacyOptions => 'Ad privacy options';
+
+  @override
+  String get adPrivacyBody =>
+      'Progress and settings stay on your device. Google AdMob may process your IP address, device identifiers, ad interactions and diagnostics to serve and measure non-personalized ads and prevent fraud.';
+
+  @override
+  String get privacyBody =>
+      'The game collects no personal data. Progress and preferences stay on your device. Clear the app data to erase them.';
 }

@@ -254,8 +254,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get difficultyHard => 'Сложный';
 
   @override
-  String get difficultyEasyDesc =>
-      'Без давления времени • меньше монет • больше межстраничной рекламы';
+  String get difficultyEasyDesc => 'Без давления времени • меньше монет';
 
   @override
   String get difficultyNormalDesc => 'Умеренный таймер, лёгкое давление';
@@ -906,6 +905,16 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get noMovesLeft => 'Нет доступных ходов';
+
+  @override
+  String get noSolutionLeft => 'Нет решения';
+
+  @override
+  String get deadEndHint =>
+      'Из этой позиции уровень не пройти. Отмени последний ход или попробуй снова.';
+
+  @override
   String get noHintAvailable => 'Сейчас нет полезной подсказки.';
 
   @override
@@ -1154,4 +1163,68 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get developerModeDisable => 'Отключить режим разработчика';
+
+  @override
+  String get privacyPolicy => 'Политика конфиденциальности';
+
+  @override
+  String get aboutUs => 'О нас';
+
+  @override
+  String get aboutStudio =>
+      'Мы создали Liquid Sort Puzzle. Наша команда в Канаде разрабатывает мобильные игры и приложения для общения.';
+
+  @override
+  String get otherProducts => 'Другие наши продукты';
+
+  @override
+  String get esimstepDescription => 'Интернет и звонки в поездках';
+
+  @override
+  String get vonuqDescription => 'Домофон в телефоне';
+
+  @override
+  String get icbcDescription =>
+      'Подготовка к экзамену по ПДД в Британской Колумбии';
+
+  @override
+  String get sendFastMailDescription => 'Автоматизация почтовых рассылок';
+
+  @override
+  String get guidePick => 'Нажми на колбу, чтобы выбрать верхний цвет.';
+
+  @override
+  String get guideEmpty => 'Нажми на пустую колбу.';
+
+  @override
+  String get guideMatch => 'Налей поверх того же цвета.';
+
+  @override
+  String get guideGoal => 'Один цвет на каждую полную колбу.';
+
+  @override
+  String get hexaDescription => 'Головоломка с шестиугольниками';
+
+  @override
+  String get galaxy => 'Галактика';
+
+  @override
+  String get ocean => 'Океан';
+
+  @override
+  String get sunset => 'Закат';
+
+  @override
+  String get reportAd => 'Пожаловаться на рекламу';
+
+  @override
+  String get adPrivacyOptions => 'Конфиденциальность рекламы';
+
+  @override
+  String get adPrivacyBody =>
+      'Прогресс и настройки сохраняются на устройстве. Google AdMob может обрабатывать IP-адрес, идентификаторы устройства, сведения о взаимодействии с рекламой и данные диагностики для показа неперсонализированной рекламы, оценки её эффективности и предотвращения мошенничества.';
+
+  @override
+  String get privacyBody =>
+      'Игра не собирает личные данные. Прогресс и настройки хранятся на устройстве. Очисти данные приложения, чтобы удалить их.';
 }

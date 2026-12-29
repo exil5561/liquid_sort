@@ -174,6 +174,25 @@ void main() {
     }
   });
 
+  test('a legal pour can remain even when level 7 has no solution', () async {
+    game.startLevel(7);
+    for (final move in '15 26 25 36 32 13 15 43 41 46'.split(' ')) {
+      expect(tryMove('t${move[0]}', 't${move[1]}'), isTrue);
+    }
+    expect(state().status, GameStatus.playing);
+    await game.showHint();
+    expect(state().status, GameStatus.failed);
+    expect(game.failureReason, GameFailureReason.unsolvable);
+    expect(state().hintUses, 0);
+    expect(game.canUseExtraTubeAtDeadEnd, isFalse);
+    expect(game.undo(), isTrue);
+    expect(game.failureReason, isNull);
+    expect(state().status, GameStatus.playing);
+    game.failLevel();
+    expect(game.undo(), isFalse);
+    expect(game.failureReason, GameFailureReason.time);
+  });
+
   test('hints lead to a win on every mechanic', () async {
     for (final number in const [14, 20, 30, 50, 200]) {
       game.startLevel(number);

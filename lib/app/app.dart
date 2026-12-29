@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/ads/ad_service.dart';
 import '../core/audio/audio_service.dart';
 import '../core/l10n/app_locale.dart';
 import '../core/l10n/locale_controller.dart';
@@ -24,6 +25,9 @@ class _LiquidSortAppState extends ConsumerState<LiquidSortApp>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(ref.read(adServiceProvider).initialize());
+    });
   }
 
   @override
@@ -32,18 +36,21 @@ class _LiquidSortAppState extends ConsumerState<LiquidSortApp>
     super.dispose();
   }
 
+  bool _background = false;
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     final audio = ref.read(audioServiceProvider);
     switch (state) {
       case AppLifecycleState.resumed:
-        // Ads / system can stop AudioTrack — resumeMusic restarts if needed.
-        unawaited(audio.resumeMusic());
+        // Resume only once for each trip to the background.
+        if (_background) unawaited(audio.resumeMusic());
+        _background = false;
       case AppLifecycleState.paused:
       case AppLifecycleState.hidden:
       case AppLifecycleState.detached:
         // Do NOT pause on `inactive` — Android fires it during navigation/dialogs.
-        unawaited(audio.pauseMusic());
+        if (!_background) unawaited(audio.pauseMusic());
+        _background = true;
       case AppLifecycleState.inactive:
         break;
     }

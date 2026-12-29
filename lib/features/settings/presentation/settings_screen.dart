@@ -1,9 +1,12 @@
+import 'package:flutter/foundation.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/app_colors.dart';
+import '../../../core/ads/ad_ids.dart';
+import '../../../core/ads/ad_service.dart';
 import '../../../core/audio/audio_service.dart';
 import '../../../core/l10n/app_locale.dart';
 import '../../../core/l10n/locale_controller.dart';
@@ -13,6 +16,8 @@ import '../../../core/widgets/premium_navigation.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../progress/data/progress_repository.dart';
 import '../domain/game_difficulty.dart';
+import 'about_sheet.dart';
+import '../../../core/widgets/scenes.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key, this.initialTab = 3});
@@ -188,6 +193,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         key: const ValueKey('visual-settings'),
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 22),
         children: [
+          GlassPanel(
+            padding: EdgeInsets.zero,
+            child: ListTile(
+              leading: Icon(ref.watch(skyProvider).icon, color: AppColors.cyan),
+              title: Text(l10n.collection),
+              subtitle: Text(ref.watch(skyProvider).label(l10n)),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => showScenes(context),
+            ),
+          ),
+          const SizedBox(height: 12),
           _SettingsSectionTitle(
             icon: Icons.palette_rounded,
             title: l10n.sectionVisual,
@@ -206,7 +222,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           children: [
                             Text(
                               l10n.neonPalette,
-                              style: const TextStyle(fontWeight: FontWeight.w800),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                              ),
                             ),
                             const SizedBox(height: 3),
                             Text(
@@ -214,7 +232,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               softWrap: true,
                               style: const TextStyle(
                                 color: AppColors.textMuted,
-                                fontSize: 11,
+                                fontSize: 13,
                               ),
                             ),
                           ],
@@ -298,38 +316,86 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
         ),
         const SizedBox(height: 18),
-        _SettingsSectionTitle(
-          icon: Icons.language_rounded,
-          title: l10n.language,
-        ),
         GlassPanel(
-          padding: const EdgeInsets.all(9),
+          padding: const EdgeInsets.symmetric(vertical: 6),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
-                child: Text(
-                  l10n.languageSubtitle,
-                  softWrap: true,
-                  style: const TextStyle(
-                    color: AppColors.textMuted,
-                    fontSize: 11,
+              ExpansionTile(
+                shape: const Border(),
+                collapsedShape: const Border(),
+                leading: const Icon(
+                  Icons.language_rounded,
+                  color: AppColors.cyan,
+                ),
+                title: Text(
+                  l10n.language,
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
+                subtitle: Text(
+                  localePref.isSystem
+                      ? l10n.languageSystem
+                      : AppLocale.nativeNames[AppLocale.codeOf(
+                          localePref.overrideLocale!,
+                        )]!,
+                ),
+                childrenPadding: const EdgeInsets.all(10),
+                children: [
+                  _LanguageOption(
+                    title: l10n.languageSystem,
+                    subtitle: l10n.languageSystemSubtitle,
+                    selected: localePref.isSystem,
+                    onTap: () => localeController.setSystemLocale(),
+                  ),
+                  for (final locale in AppLocale.supported)
+                    _LanguageOption(
+                      title: AppLocale.nativeNames[AppLocale.codeOf(locale)]!,
+                      selected: _localeSelected(localePref, locale),
+                      onTap: () => localeController.setLocale(locale),
+                    ),
+                ],
+              ),
+              ListTile(
+                leading: const Icon(
+                  Icons.info_outline_rounded,
+                  color: AppColors.cyan,
+                ),
+                title: Text(l10n.aboutUs),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => showStudio(context),
+              ),
+              ListTile(
+                leading: const Icon(
+                  Icons.privacy_tip_outlined,
+                  color: AppColors.mint,
+                ),
+                title: Text(l10n.privacyPolicy),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => showPrivacy(context),
+              ),
+              if (AdIds.enabled)
+                ListTile(
+                  leading: const Icon(
+                    Icons.flag_outlined,
+                    color: AppColors.mint,
+                  ),
+                  title: Text(l10n.reportAd),
+                  trailing: const Icon(Icons.mail_outline),
+                  onTap: () => reportAd(
+                    context,
+                    ref.read(adServiceProvider).lastAdReference,
                   ),
                 ),
+              ValueListenableBuilder(
+                valueListenable: ref.watch(adServiceProvider).privacyRequired,
+                builder: (context, required, _) => required
+                    ? ListTile(
+                        leading: const Icon(Icons.tune, color: AppColors.mint),
+                        title: Text(l10n.adPrivacyOptions),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: ref.read(adServiceProvider).showPrivacyOptions,
+                      )
+                    : const SizedBox.shrink(),
               ),
-              _LanguageOption(
-                title: l10n.languageSystem,
-                subtitle: l10n.languageSystemSubtitle,
-                selected: localePref.isSystem,
-                onTap: () => localeController.setSystemLocale(),
-              ),
-              for (final locale in AppLocale.supported)
-                _LanguageOption(
-                  title: AppLocale.nativeNames[AppLocale.codeOf(locale)]!,
-                  selected: _localeSelected(localePref, locale),
-                  onTap: () => localeController.setLocale(locale),
-                ),
             ],
           ),
         ),
@@ -407,7 +473,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         Center(
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: _onVersionTap,
+            onTap: kDebugMode ? _onVersionTap : null,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               child: Text(
@@ -464,16 +530,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: AppColors.textMuted,
-                              fontSize: 10,
+                              fontSize: 12,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const Icon(
-                      Icons.tune_rounded,
-                      color: Color(0xFFFFC34A),
-                      size: 28,
+                    IconButton(
+                      tooltip: l10n.aboutUs,
+                      onPressed: () => showStudio(context),
+                      icon: const Icon(
+                        Icons.info_outline_rounded,
+                        color: AppColors.cyan,
+                      ),
                     ),
                   ],
                 ),
@@ -536,15 +605,15 @@ class _SettingsSectionTitle extends StatelessWidget {
       children: [
         Icon(icon, color: const Color(0xFFFFC34A), size: 18),
         const SizedBox(width: 7),
-        Text(
-          title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            color: Color(0xFFFFC34A),
-            fontWeight: FontWeight.w900,
-            fontSize: 11,
-            letterSpacing: .7,
+        Expanded(
+          child: Text(
+            title,
+            style: const TextStyle(
+              color: Color(0xFFFFC34A),
+              fontWeight: FontWeight.w900,
+              fontSize: 13,
+              letterSpacing: .7,
+            ),
           ),
         ),
       ],
@@ -663,7 +732,7 @@ class _DifficultyOption extends StatelessWidget {
                       softWrap: true,
                       style: const TextStyle(
                         color: AppColors.textMuted,
-                        fontSize: 11,
+                        fontSize: 13,
                       ),
                     ),
                   ],
@@ -738,7 +807,7 @@ class _LanguageOption extends StatelessWidget {
                       softWrap: true,
                       style: const TextStyle(
                         color: AppColors.textMuted,
-                        fontSize: 11,
+                        fontSize: 13,
                       ),
                     ),
                   ],
@@ -841,10 +910,7 @@ class _DeveloperPasswordDialogState extends State<_DeveloperPasswordDialog> {
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l10n.cancel),
         ),
-        FilledButton(
-          onPressed: _submit,
-          child: Text(l10n.developerModeUnlock),
-        ),
+        FilledButton(onPressed: _submit, child: Text(l10n.developerModeUnlock)),
       ],
     );
   }

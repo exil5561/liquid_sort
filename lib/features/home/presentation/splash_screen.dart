@@ -1,12 +1,12 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:video_player/video_player.dart';
 
-import '../../../app/theme/app_colors.dart';
-import '../../../core/audio/audio_service.dart';
-import '../../../core/widgets/cosmic_backdrop.dart';
 import '../../../l10n/l10n_extensions.dart';
+import '../../progress/data/progress_repository.dart';
 import 'home_screen.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
@@ -16,101 +16,141 @@ class SplashScreen extends ConsumerStatefulWidget {
   ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends ConsumerState<SplashScreen>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  Timer? _timer;
+class _SplashScreenState extends ConsumerState<SplashScreen> {
+  VideoPlayerController? _player;
+  Timer? _timeout;
+  bool _started = false;
+  bool _staticLogo = false;
+  bool _showVideo = false;
+  bool _leaving = false;
 
   @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 900),
-    )..forward();
-    // Start BGM immediately on splash — do not wait for the home transition.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final audio = ref.read(audioServiceProvider);
-      unawaited(audio.unlock());
-      unawaited(audio.startMusic());
-    });
-    _timer = Timer(const Duration(milliseconds: 1450), _openHome);
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    final preferences = ref.read(progressRepositoryProvider);
+    if (preferences.reducedAnimations ||
+        MediaQuery.disableAnimationsOf(context)) {
+      _staticLogo = true;
+      _timeout = Timer(const Duration(milliseconds: 650), _openHome);
+      return;
+    }
+    // Never block startup if native decoding stalls.
+    _timeout = Timer(const Duration(seconds: 5), _openHome);
+    unawaited(_playIntro(sound: preferences.soundEnabled && !kIsWeb));
   }
 
-  Future<void> _openHome() async {
-    if (!mounted) return;
-    final audio = ref.read(audioServiceProvider);
-    unawaited(audio.unlock());
-    unawaited(audio.startMusic());
-    if (!mounted) return;
-    await Navigator.of(context).pushReplacement(
+  Future<void> _playIntro({required bool sound}) async {
+    try {
+      final player = VideoPlayerController.asset(
+        'assets/video/intro.mp4',
+        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+      );
+      _player = player;
+      await player.initialize();
+      if (!mounted || _leaving) return;
+      await player.setVolume(sound ? 1 : 0);
+      if (!mounted || _leaving) return;
+      player.addListener(_onPlayback);
+      await player.play();
+    } catch (error) {
+      debugPrint('Intro unavailable: $error');
+      _fallback();
+    }
+  }
+
+  void _onPlayback() {
+    if (!mounted || _leaving || _staticLogo) return;
+    final value = _player!.value;
+    if (value.hasError) {
+      _fallback();
+    } else if (value.isCompleted) {
+      _openHome();
+    } else if (!_showVideo && value.position > Duration.zero) {
+      // Keep the matching poster up until the decoder has produced a frame.
+      setState(() => _showVideo = true);
+    }
+  }
+
+  void _fallback() {
+    if (!mounted || _leaving || _staticLogo) return;
+    setState(() => _staticLogo = true);
+    _timeout?.cancel();
+    _timeout = Timer(const Duration(milliseconds: 650), _openHome);
+  }
+
+  void _openHome() {
+    if (!mounted || _leaving) return;
+    _leaving = true;
+    _timeout?.cancel();
+    final player = _player;
+    if (player != null && player.value.isPlaying) {
+      unawaited(player.pause());
+    }
+    Navigator.of(context).pushReplacement(
       PageRouteBuilder<void>(
         pageBuilder: (context, animation, secondaryAnimation) =>
             const HomeScreen(),
         transitionsBuilder: (context, animation, secondaryAnimation, child) =>
             FadeTransition(opacity: animation, child: child),
-        transitionDuration: const Duration(milliseconds: 500),
+        transitionDuration: _staticLogo
+            ? Duration.zero
+            : const Duration(milliseconds: 240),
       ),
     );
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
-    _controller.dispose();
+    _timeout?.cancel();
+    _player?.removeListener(_onPlayback);
+    unawaited(_player?.dispose());
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
+    const sky = Color(0xFF020431);
     return Scaffold(
-      body: CosmicBackdrop(
-        safeArea: false,
-        child: Center(
-          child: FadeTransition(
-            opacity: CurvedAnimation(parent: _controller, curve: Curves.easeOut),
-            child: ScaleTransition(
-              scale: Tween(begin: .72, end: 1.0).animate(
-                CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+      backgroundColor: sky,
+      body: Semantics(
+        label: context.l10n.brandName,
+        button: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: _openHome,
+          child: Center(
+            // Keep both outer glass rims visible on tall screens.
+            child: AspectRatio(
+              aspectRatio: 9 / 16,
+              child: Stack(
+                fit: StackFit.expand,
                 children: [
-                  Container(
-                    width: 134,
-                    height: 134,
+                  if (!_staticLogo && _showVideo)
+                    VideoPlayer(_player!)
+                  else
+                    Image.asset(
+                      _staticLogo
+                          ? 'assets/video/intro-end.webp'
+                          : 'assets/video/intro.webp',
+                      fit: BoxFit.fill,
+                      excludeFromSemantics: true,
+                      gaplessPlayback: true,
+                    ),
+                  const DecoratedBox(
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(38),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0x80526EFF),
-                          blurRadius: 42,
-                          spreadRadius: 2,
-                        ),
-                      ],
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: Image.asset('assets/images/app_icon.png'),
-                  ),
-                  const SizedBox(height: 26),
-                  Text(
-                    l10n.brandName.toUpperCase(),
-                    style: const TextStyle(
-                      fontSize: 30,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 2,
-                    ),
-                  ),
-                  const SizedBox(height: 7),
-                  Text(
-                    l10n.splashTagline,
-                    textAlign: TextAlign.center,
-                    softWrap: true,
-                    style: const TextStyle(
-                      color: AppColors.textMuted,
-                      letterSpacing: .3,
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          sky,
+                          Color(0x00020431),
+                          Color(0x00020431),
+                          sky,
+                        ],
+                        stops: [0, .055, .945, 1],
+                      ),
                     ),
                   ),
                 ],

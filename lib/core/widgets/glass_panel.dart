@@ -19,10 +19,10 @@ class GlassPanel extends StatelessWidget {
       gradient: const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [Color(0xF215223A), Color(0xF2081123), Color(0xF20A1327)],
+        colors: [Color(0xF02C3269), Color(0xF01A1C4B), Color(0xF0212356)],
       ),
       borderRadius: borderRadius,
-      border: Border.all(color: const Color(0xAA40516F), width: .85),
+      border: Border.all(color: const Color(0x88899FEB), width: .85),
       boxShadow: const [
         BoxShadow(
           color: Color(0x70000512),

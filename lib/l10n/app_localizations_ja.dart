@@ -252,7 +252,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get difficultyHard => 'ハード';
 
   @override
-  String get difficultyEasyDesc => '時間制限なし • コイン少なめ • インタースティシャル広告多め';
+  String get difficultyEasyDesc => '時間制限なし • コイン少なめ';
 
   @override
   String get difficultyNormalDesc => '中程度のタイマー、軽いプレッシャー';
@@ -873,6 +873,15 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get noMovesLeft => '手詰まりです';
+
+  @override
+  String get noSolutionLeft => '解けなくなりました';
+
+  @override
+  String get deadEndHint => 'この状態からはクリアできません。一手戻すか、最初からやり直しましょう。';
+
+  @override
   String get noHintAvailable => '今は有用なヒントがありません。';
 
   @override
@@ -1113,4 +1122,66 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get developerModeDisable => '開発者モードをオフ';
+
+  @override
+  String get privacyPolicy => 'プライバシーポリシー';
+
+  @override
+  String get aboutUs => '私たちについて';
+
+  @override
+  String get aboutStudio =>
+      'Liquid Sort Puzzle を制作したチームです。カナダでモバイルゲームやコミュニケーションアプリを開発しています。';
+
+  @override
+  String get otherProducts => 'その他の製品';
+
+  @override
+  String get esimstepDescription => '旅行中のデータ通信と通話';
+
+  @override
+  String get vonuqDescription => 'スマホで使えるインターホン';
+
+  @override
+  String get icbcDescription => 'ブリティッシュコロンビア州の運転免許学科試験対策';
+
+  @override
+  String get sendFastMailDescription => 'メールマーケティングの自動化';
+
+  @override
+  String get guidePick => '試験管をタップして一番上の色を選ぼう。';
+
+  @override
+  String get guideEmpty => '次は空の試験管をタップ。';
+
+  @override
+  String get guideMatch => '同じ色の上に注ごう。';
+
+  @override
+  String get guideGoal => '各試験管を一色で満たそう。';
+
+  @override
+  String get hexaDescription => '六角形パズル';
+
+  @override
+  String get galaxy => '銀河';
+
+  @override
+  String get ocean => '海';
+
+  @override
+  String get sunset => '夕焼け';
+
+  @override
+  String get reportAd => '広告を報告';
+
+  @override
+  String get adPrivacyOptions => '広告のプライバシー設定';
+
+  @override
+  String get adPrivacyBody =>
+      '進行状況と設定は端末に保存されます。Google AdMob は、パーソナライズされていない広告の配信、効果測定、不正防止のため、IP アドレス、端末識別子、広告の操作情報、診断データを処理する場合があります。';
+
+  @override
+  String get privacyBody => '個人情報は収集しません。進行状況と設定は端末内に保存され、アプリのデータを消去すると削除できます。';
 }

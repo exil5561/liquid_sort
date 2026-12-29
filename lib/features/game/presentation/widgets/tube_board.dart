@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../domain/game_state.dart';
+import 'guide.dart';
 import '../../domain/pour_result.dart';
 import '../animations/pour_animation_state.dart';
 import '../painters/liquid_stream_painter.dart';
@@ -15,6 +16,7 @@ class TubeBoard extends StatelessWidget {
   const TubeBoard({
     super.key,
     required this.gameState,
+    this.guideId,
     required this.animation,
     required this.shakeAnimation,
     required this.celebrationAnimation,
@@ -42,6 +44,7 @@ class TubeBoard extends StatelessWidget {
   });
 
   final GameState gameState;
+  final String? guideId;
   final Animation<double> animation;
   final Animation<double> shakeAnimation;
   final Animation<double> celebrationAnimation;
@@ -79,6 +82,7 @@ class TubeBoard extends StatelessWidget {
       return PremiumTubeBoard(
         program: program,
         gameState: gameState,
+        guideId: guideId,
         pourAnimation: animation,
         shakeAnimation: shakeAnimation,
         celebrationAnimation: celebrationAnimation,
@@ -236,6 +240,15 @@ class TubeBoard extends StatelessWidget {
             tubeWidth: tubeWidth,
             tubeHeight: tubeHeight,
           ),
+        for (final i in order)
+          if (gameState.tubes[i].id == guideId)
+            GuideHand(
+              key: ValueKey('guide-${gameState.tubes[i].id}'),
+              position: positions[i],
+              tube: Size(tubeWidth, tubeHeight),
+              contents: gameState.tubes[i],
+              still: reducedMotion,
+            ),
       ],
     );
   }

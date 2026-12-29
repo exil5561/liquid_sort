@@ -251,7 +251,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get difficultyHard => '困难';
 
   @override
-  String get difficultyEasyDesc => '无时间压力 • 金币较少 • 更多插屏广告';
+  String get difficultyEasyDesc => '无时间压力 • 金币较少';
 
   @override
   String get difficultyNormalDesc => '适中计时，轻度压力';
@@ -871,6 +871,15 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get noMovesLeft => '没有可用的移动';
+
+  @override
+  String get noSolutionLeft => '已无解';
+
+  @override
+  String get deadEndHint => '当前布局无法通关。请撤销上一步或重新尝试。';
+
+  @override
   String get noHintAvailable => '目前没有可用提示。';
 
   @override
@@ -1111,6 +1120,67 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get developerModeDisable => '关闭开发者模式';
+
+  @override
+  String get privacyPolicy => '隐私政策';
+
+  @override
+  String get aboutUs => '关于我们';
+
+  @override
+  String get aboutStudio => '我们是 Liquid Sort Puzzle 的开发团队，在加拿大开发手机游戏和通信应用。';
+
+  @override
+  String get otherProducts => '我们的其他产品';
+
+  @override
+  String get esimstepDescription => '旅行流量和通话';
+
+  @override
+  String get vonuqDescription => '手机门禁对讲';
+
+  @override
+  String get icbcDescription => '加拿大卑诗省驾照笔试练习';
+
+  @override
+  String get sendFastMailDescription => '电子邮件营销自动化';
+
+  @override
+  String get guidePick => '点击试管选择最上面的颜色。';
+
+  @override
+  String get guideEmpty => '再点击空试管。';
+
+  @override
+  String get guideMatch => '倒在相同颜色上。';
+
+  @override
+  String get guideGoal => '每支试管只装满一种颜色。';
+
+  @override
+  String get hexaDescription => '六边形拼图';
+
+  @override
+  String get galaxy => '星河';
+
+  @override
+  String get ocean => '海洋';
+
+  @override
+  String get sunset => '晚霞';
+
+  @override
+  String get reportAd => '举报广告';
+
+  @override
+  String get adPrivacyOptions => '广告隐私选项';
+
+  @override
+  String get adPrivacyBody =>
+      '游戏进度和设置保存在设备上。Google AdMob 可能会处理 IP 地址、设备标识符、广告互动和诊断数据，以展示非个性化广告、衡量广告效果并防止欺诈。';
+
+  @override
+  String get privacyBody => '游戏不收集个人信息。进度与偏好设置保存在设备上，清除应用数据即可删除。';
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -1360,7 +1430,7 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get difficultyHard => '困难';
 
   @override
-  String get difficultyEasyDesc => '无时间压力 • 金币较少 • 更多插屏广告';
+  String get difficultyEasyDesc => '无时间压力 • 金币较少';
 
   @override
   String get difficultyNormalDesc => '适中计时，轻度压力';
@@ -1980,6 +2050,15 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   }
 
   @override
+  String get noMovesLeft => '没有可用的移动';
+
+  @override
+  String get noSolutionLeft => '已无解';
+
+  @override
+  String get deadEndHint => '当前布局无法通关。请撤销上一步或重新尝试。';
+
+  @override
   String get noHintAvailable => '目前没有可用提示。';
 
   @override
@@ -2220,6 +2299,67 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get developerModeDisable => '关闭开发者模式';
+
+  @override
+  String get privacyPolicy => '隐私政策';
+
+  @override
+  String get aboutUs => '关于我们';
+
+  @override
+  String get aboutStudio => '我们是 Liquid Sort Puzzle 的开发团队，在加拿大开发手机游戏和通信应用。';
+
+  @override
+  String get otherProducts => '我们的其他产品';
+
+  @override
+  String get esimstepDescription => '旅行流量和通话';
+
+  @override
+  String get vonuqDescription => '手机门禁对讲';
+
+  @override
+  String get icbcDescription => '加拿大卑诗省驾照笔试练习';
+
+  @override
+  String get sendFastMailDescription => '电子邮件营销自动化';
+
+  @override
+  String get guidePick => '点击试管选择最上面的颜色。';
+
+  @override
+  String get guideEmpty => '再点击空试管。';
+
+  @override
+  String get guideMatch => '倒在相同颜色上。';
+
+  @override
+  String get guideGoal => '每支试管只装满一种颜色。';
+
+  @override
+  String get hexaDescription => '六边形拼图';
+
+  @override
+  String get galaxy => '星河';
+
+  @override
+  String get ocean => '海洋';
+
+  @override
+  String get sunset => '晚霞';
+
+  @override
+  String get reportAd => '举报广告';
+
+  @override
+  String get adPrivacyOptions => '广告隐私选项';
+
+  @override
+  String get adPrivacyBody =>
+      '游戏进度和设置保存在设备上。Google AdMob 可能会处理 IP 地址、设备标识符、广告互动和诊断数据，以展示非个性化广告、衡量广告效果并防止欺诈。';
+
+  @override
+  String get privacyBody => '游戏不收集个人信息。进度与偏好设置保存在设备上，清除应用数据即可删除。';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -2469,7 +2609,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get difficultyHard => '困難';
 
   @override
-  String get difficultyEasyDesc => '無時間壓力 • 金幣較少 • 更多插頁廣告';
+  String get difficultyEasyDesc => '無時間壓力 • 金幣較少';
 
   @override
   String get difficultyNormalDesc => '適中計時，輕度壓力';
@@ -3089,6 +3229,15 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   }
 
   @override
+  String get noMovesLeft => '沒有可用的移動';
+
+  @override
+  String get noSolutionLeft => '已無解';
+
+  @override
+  String get deadEndHint => '目前的排列無法過關。請復原上一步或重新挑戰。';
+
+  @override
   String get noHintAvailable => '目前沒有可用提示。';
 
   @override
@@ -3329,4 +3478,65 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get developerModeDisable => '關閉開發者模式';
+
+  @override
+  String get privacyPolicy => '隱私權政策';
+
+  @override
+  String get aboutUs => '關於我們';
+
+  @override
+  String get aboutStudio => '我們是 Liquid Sort Puzzle 的開發團隊，在加拿大開發手機遊戲和通訊應用程式。';
+
+  @override
+  String get otherProducts => '我們的其他產品';
+
+  @override
+  String get esimstepDescription => '旅遊上網與通話';
+
+  @override
+  String get vonuqDescription => '手機門禁對講';
+
+  @override
+  String get icbcDescription => '加拿大卑詩省駕照筆試練習';
+
+  @override
+  String get sendFastMailDescription => '電子郵件行銷自動化';
+
+  @override
+  String get guidePick => '點選試管選擇最上層的顏色。';
+
+  @override
+  String get guideEmpty => '再點選空試管。';
+
+  @override
+  String get guideMatch => '倒在相同顏色上。';
+
+  @override
+  String get guideGoal => '每支試管只裝滿一種顏色。';
+
+  @override
+  String get hexaDescription => '六角形拼圖';
+
+  @override
+  String get galaxy => '星河';
+
+  @override
+  String get ocean => '海洋';
+
+  @override
+  String get sunset => '晚霞';
+
+  @override
+  String get reportAd => '檢舉廣告';
+
+  @override
+  String get adPrivacyOptions => '廣告隱私權選項';
+
+  @override
+  String get adPrivacyBody =>
+      '遊戲進度和設定儲存在裝置上。Google AdMob 可能會處理 IP 位址、裝置識別碼、廣告互動和診斷資料，以顯示非個人化廣告、衡量廣告成效並防止詐欺。';
+
+  @override
+  String get privacyBody => '遊戲不收集個人資訊。進度與偏好設定儲存在裝置上，清除應用程式資料即可刪除。';
 }

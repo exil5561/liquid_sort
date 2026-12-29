@@ -105,7 +105,7 @@ class _MechanicIntroDialogState extends State<MechanicIntroDialog>
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: intro.accent,
-                                fontSize: 10,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w900,
                                 letterSpacing: 1.1,
                               ),
@@ -174,10 +174,12 @@ class _MechanicIntroDialogState extends State<MechanicIntroDialog>
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(
-                              Icons.lightbulb_rounded,
-                              color: intro.accent,
-                              size: 18,
+                            Image.asset(
+                              'assets/images/drop.png',
+                              width: 44,
+                              height: 44,
+                              cacheWidth: 144,
+                              excludeFromSemantics: true,
                             ),
                             const SizedBox(width: 8),
                             Expanded(
@@ -205,7 +207,7 @@ class _MechanicIntroDialogState extends State<MechanicIntroDialog>
                         child: FilledButton(
                           onPressed: () => Navigator.of(context).pop(),
                           style: FilledButton.styleFrom(
-                            backgroundColor: intro.accent,
+                            backgroundColor: const Color(0xFF50E4CA),
                             foregroundColor: const Color(0xFF081018),
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(
@@ -224,17 +226,6 @@ class _MechanicIntroDialogState extends State<MechanicIntroDialog>
                               ),
                             ),
                           ),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        l10n.firstTimeTipOnly,
-                        softWrap: true,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Color(0xFF6F7C96),
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ],
@@ -259,7 +250,7 @@ class _MechanicVisual extends StatelessWidget {
     final asset = intro.imageAsset;
     return Container(
       width: double.infinity,
-      height: asset != null ? 168 : 148,
+      height: 176,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
         gradient: LinearGradient(
@@ -273,10 +264,7 @@ class _MechanicVisual extends StatelessWidget {
         ),
         border: Border.all(color: intro.accent.withValues(alpha: .45)),
         boxShadow: [
-          BoxShadow(
-            color: intro.accent.withValues(alpha: .18),
-            blurRadius: 18,
-          ),
+          BoxShadow(color: intro.accent.withValues(alpha: .18), blurRadius: 18),
         ],
       ),
       clipBehavior: Clip.antiAlias,
@@ -292,10 +280,16 @@ class _MechanicVisual extends StatelessWidget {
                 alignment: Alignment.center,
               ),
             ),
-          CustomPaint(painter: _MechanicScenePainter(intro.kind, intro.accent)),
+          Positioned.fill(
+            bottom: 32,
+            child: CustomPaint(
+              painter: _MechanicScenePainter(intro.kind, intro.accent),
+            ),
+          ),
           Positioned(
-            left: 12,
-            bottom: 10,
+            left: 10,
+            right: 10,
+            bottom: 8,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
@@ -305,11 +299,12 @@ class _MechanicVisual extends StatelessWidget {
               ),
               child: Text(
                 intro.caption(context.l10n),
+                textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: intro.accent,
-                  fontSize: 10,
+                  fontSize: 12,
                   fontWeight: FontWeight.w900,
                   letterSpacing: .3,
                 ),
@@ -343,25 +338,31 @@ class _MechanicScenePainter extends CustomPainter {
           const Color(0xFF087BEA),
         ], emptySlots: 3);
       case MechanicKind.hidden:
-        // Bottom-to-top liquids: lower layers hidden, top color visible.
-        _drawTube(
-          canvas,
-          center,
-          34,
-          88,
-          const [
-            Color(0xFFF22137),
-            Color(0xFF087BEA),
-            Color(0xFFFFB719),
-            Color(0xFF13C5D6),
-          ],
-          fogLowerLayers: true,
-        );
+        // Only the top layer is visible.
+        _drawTube(canvas, center, 42, 110, const [
+          Color(0xFFF22137),
+          Color(0xFF087BEA),
+          Color(0xFFFFB719),
+          Color(0xFF13C5D6),
+        ], fogLowerLayers: true);
       case MechanicKind.mix:
-        _drawColorOrb(canvas, center.translate(-54, 4), const Color(0xFFF22137));
-        _drawColorOrb(canvas, center.translate(-18, 4), const Color(0xFFFFB719));
+        _drawColorOrb(
+          canvas,
+          center.translate(-54, 4),
+          const Color(0xFFF22137),
+        );
+        _drawColorOrb(
+          canvas,
+          center.translate(-18, 4),
+          const Color(0xFFFFB719),
+        );
         _drawArrow(canvas, center.translate(14, 4), accent);
-        _drawColorOrb(canvas, center.translate(52, 4), const Color(0xFFF0781C), large: true);
+        _drawColorOrb(
+          canvas,
+          center.translate(52, 4),
+          const Color(0xFFF0781C),
+          large: true,
+        );
       case MechanicKind.frozen:
         _drawTube(canvas, center, 34, 88, [
           const Color(0xFF7EC8FF),
@@ -387,14 +388,10 @@ class _MechanicScenePainter extends CustomPainter {
           emptySlots: 4,
         );
       case MechanicKind.valve:
-        _drawTube(
-          canvas,
-          center,
-          34,
-          88,
-          [const Color(0xFFFFC34A), const Color(0xFFFFC34A)],
-          valve: true,
-        );
+        _drawTube(canvas, center, 34, 88, [
+          const Color(0xFFFFC34A),
+          const Color(0xFFFFC34A),
+        ], valve: true);
       case MechanicKind.portal:
         _drawTube(
           canvas,
@@ -406,23 +403,15 @@ class _MechanicScenePainter extends CustomPainter {
           emptySlots: 4,
         );
         _drawArrow(canvas, center, accent);
-        _drawTube(
-          canvas,
-          center.translate(42, 4),
-          28,
-          78,
-          [AppColors.violet, AppColors.violet],
-          portal: AppColors.violet,
-        );
+        _drawTube(canvas, center.translate(42, 4), 28, 78, [
+          AppColors.violet,
+          AppColors.violet,
+        ], portal: AppColors.violet);
       case MechanicKind.bomb:
-        _drawTube(
-          canvas,
-          center,
-          34,
-          88,
-          [AppColors.coral, AppColors.coral],
-          bomb: true,
-        );
+        _drawTube(canvas, center, 34, 88, [
+          AppColors.coral,
+          AppColors.coral,
+        ], bomb: true);
       case MechanicKind.narrow:
         _drawTube(canvas, center.translate(-40, -2), 30, 86, [
           const Color(0xFF9127E8),
@@ -487,11 +476,7 @@ class _MechanicScenePainter extends CustomPainter {
       ..strokeWidth = 3.2
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;
-    canvas.drawLine(
-      center.translate(-14, 0),
-      center.translate(10, 0),
-      paint,
-    );
+    canvas.drawLine(center.translate(-14, 0), center.translate(10, 0), paint);
     final head = Path()
       ..moveTo(center.dx + 10, center.dy - 7)
       ..lineTo(center.dx + 18, center.dy)
@@ -533,7 +518,6 @@ class _MechanicScenePainter extends CustomPainter {
     double height,
     List<Color> liquids, {
     int emptySlots = 0,
-    bool fogged = false,
     bool fogLowerLayers = false,
     bool iced = false,
     bool locked = false,
@@ -567,66 +551,32 @@ class _MechanicScenePainter extends CustomPainter {
     final unitH = (height - 16) / capacity;
     for (var i = 0; i < liquids.length; i++) {
       final y = top + height - 8 - (i + 1) * unitH;
+      final hidden = fogLowerLayers && i < liquids.length - 1;
       canvas.drawRRect(
         RRect.fromRectAndRadius(
           Rect.fromLTWH(left + 4, y, width - 8, unitH - 2),
           const Radius.circular(5),
         ),
-        Paint()..color = liquids[i],
+        Paint()..color = hidden ? const Color(0xFF2F416B) : liquids[i],
       );
-    }
-
-    if (fogged) {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(left + 3, top + 10, width - 6, height * .55),
-          const Radius.circular(10),
-        ),
-        Paint()..color = const Color(0xBB1A2740),
-      );
-      final q = TextPainter(
-        text: const TextSpan(
-          text: '?',
-          style: TextStyle(
-            color: Colors.white70,
-            fontSize: 22,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      q.paint(canvas, Offset(center.dx - q.width / 2, top + height * .28));
-    }
-
-    if (fogLowerLayers && liquids.length > 1) {
-      // Hide everything below the top liquid unit (matches in-game behavior).
-      final coverTop = top + 8;
-      final coverBottom = top + height - 8 - unitH;
-      final coverHeight = (coverBottom - coverTop).clamp(0.0, height);
-      if (coverHeight > 4) {
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromLTWH(left + 3, coverTop, width - 6, coverHeight),
-            const Radius.circular(10),
-          ),
-          Paint()..color = const Color(0xCC152033),
-        );
-        final q = TextPainter(
-          text: const TextSpan(
+      if (hidden) {
+        final question = TextPainter(
+          text: TextSpan(
             text: '?',
             style: TextStyle(
-              color: Colors.white70,
-              fontSize: 20,
+              color: Colors.white,
               fontWeight: FontWeight.w900,
+              fontSize: unitH * .76,
+              height: 1,
             ),
           ),
           textDirection: TextDirection.ltr,
         )..layout();
-        q.paint(
+        question.paint(
           canvas,
           Offset(
-            center.dx - q.width / 2,
-            coverTop + coverHeight / 2 - q.height / 2,
+            center.dx - question.width / 2,
+            y + (unitH - 2 - question.height) / 2,
           ),
         );
       }
@@ -651,7 +601,11 @@ class _MechanicScenePainter extends CustomPainter {
       final lock = Paint()..color = const Color(0xFFFFC34A);
       canvas.drawRRect(
         RRect.fromRectAndRadius(
-          Rect.fromCenter(center: center.translate(0, 6), width: 16, height: 12),
+          Rect.fromCenter(
+            center: center.translate(0, 6),
+            width: 16,
+            height: 12,
+          ),
           const Radius.circular(3),
         ),
         lock,
@@ -689,11 +643,7 @@ class _MechanicScenePainter extends CustomPainter {
         ..color = const Color(0xFFFFD166)
         ..strokeWidth = 2.2
         ..strokeCap = StrokeCap.round;
-      canvas.drawLine(
-        center.translate(0, -5),
-        center.translate(0, 5),
-        arrow,
-      );
+      canvas.drawLine(center.translate(0, -5), center.translate(0, 5), arrow);
       canvas.drawLine(center.translate(-4, 1), center.translate(0, 5), arrow);
       canvas.drawLine(center.translate(4, 1), center.translate(0, 5), arrow);
     }
@@ -714,7 +664,10 @@ class _MechanicScenePainter extends CustomPainter {
       )..layout();
       text.paint(
         canvas,
-        Offset(badgeCenter.dx - text.width / 2, badgeCenter.dy - text.height / 2),
+        Offset(
+          badgeCenter.dx - text.width / 2,
+          badgeCenter.dy - text.height / 2,
+        ),
       );
     }
 

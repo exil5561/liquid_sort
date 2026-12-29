@@ -3,7 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
-import 'core/ads/ad_service.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
 import 'core/l10n/locale_controller.dart';
 import 'features/progress/data/progress_repository.dart';
 
@@ -18,7 +19,11 @@ Future<void> main() async {
       ),
     ],
   );
-  await container.read(adServiceProvider).initialize();
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks([
+      'Nunito',
+    ], await rootBundle.loadString('assets/fonts/OFL.txt'));
+  });
 
   runApp(
     UncontrolledProviderScope(

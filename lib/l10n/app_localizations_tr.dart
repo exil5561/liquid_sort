@@ -18,7 +18,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get brandPuzzle => 'PUZZLE';
 
   @override
-  String get splashTagline => 'Renkleri ayır. Zihnini rahatlat.';
+  String get splashTagline => 'Her tüpe bir renk.';
 
   @override
   String get back => 'Geri';
@@ -27,7 +27,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cancel => 'Vazgeç';
 
   @override
-  String get play => 'OYNA';
+  String get play => 'Oyna';
 
   @override
   String get settings => 'Ayarlar';
@@ -57,10 +57,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get free => 'Ücretsiz';
 
   @override
-  String get coin => 'Coin';
+  String get coin => 'Altın';
 
   @override
-  String get coins => 'Coin';
+  String get coins => 'Altın';
 
   @override
   String get secondsShort => 'sn';
@@ -72,7 +72,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get best => 'En iyi';
 
   @override
-  String get par => 'Par';
+  String get par => 'Hedef';
 
   @override
   String get locked => 'Kilitli';
@@ -96,7 +96,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get progressTapHint => 'Dokun: istatistik ve rozetlerin';
 
   @override
-  String get dailyReward => 'Günlük Ödül';
+  String get dailyReward => 'Günlük ödül';
 
   @override
   String get rewardReady => 'Ödül hazır';
@@ -115,7 +115,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Klasik, Galaksi, Okyanus, Neon ve Altın Çağ temaları burada açılacak.';
 
   @override
-  String get playCta => 'OYNA';
+  String get playCta => 'Oyna';
 
   @override
   String dailyClaimSnack(int coins, String hintSuffix) {
@@ -123,7 +123,7 @@ class AppLocalizationsTr extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String coinsString = coinsNumberFormat.format(coins);
 
-    return '+$coinsString coin$hintSuffix';
+    return '+$coinsString altın$hintSuffix';
   }
 
   @override
@@ -136,7 +136,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get levelMapTitle => 'BÖLÜM HARİTASI';
+  String get levelMapTitle => 'Bölümler';
 
   @override
   String levelsCompletedProgress(int completed, int total) {
@@ -155,7 +155,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'YENİ DENEYLER\nPORTAL • BOMBA • VALF • REAKTÖR';
 
   @override
-  String get settingsTitle => 'AYARLAR';
+  String get settingsTitle => 'Ayarlar';
 
   @override
   String get settingsSubtitleAudio => 'Ses ve titreşim kontrolleri';
@@ -164,10 +164,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsSubtitleVisual => 'Renkler, desenler ve animasyonlar';
 
   @override
-  String get settingsSubtitleGeneral => 'Zorluk ve genel oyun tercihleri';
+  String get settingsSubtitleGeneral => 'Zorluk, dil ve oyun bilgileri';
 
   @override
-  String get sectionAudioFeedback => 'SES VE GERİ BİLDİRİM';
+  String get sectionAudioFeedback => 'Ses ve titreşim';
 
   @override
   String get soundEffects => 'Ses efektleri';
@@ -188,7 +188,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get hapticsSubtitle => 'Dokunuşlarda hafif geri bildirim';
 
   @override
-  String get sectionVisual => 'GÖRSEL TERCİHLERİ';
+  String get sectionVisual => 'Görünüm';
 
   @override
   String get neonPalette => 'Fosforlu sıvı paleti';
@@ -210,7 +210,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get reducedAnimationsSubtitle => 'Dökme hareketlerini hızlandırır';
 
   @override
-  String get sectionDifficulty => 'ZORLUK VE ZAMAN BASKISI';
+  String get sectionDifficulty => 'Zorluk';
 
   @override
   String get offlineProgress => 'Çevrimdışı ilerleme';
@@ -231,7 +231,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get tabVisual => 'Görsel';
 
   @override
-  String get tabGeneral => 'Ayarlar';
+  String get tabGeneral => 'Genel';
 
   @override
   String get language => 'Dil';
@@ -255,21 +255,21 @@ class AppLocalizationsTr extends AppLocalizations {
   String get difficultyHard => 'Zor';
 
   @override
-  String get difficultyEasyDesc =>
-      'Zaman baskısı yok • az coin • daha sık geçiş reklamı';
+  String get difficultyEasyDesc => 'Süre sınırı yok, daha az altın';
 
   @override
-  String get difficultyNormalDesc => 'Orta süre, hafif baskı';
+  String get difficultyNormalDesc => 'Her doğru hamle sana zaman kazandırır.';
 
   @override
-  String get difficultyHardDesc => 'Çok kısa süre, hatalı hamlede -5 sn';
+  String get difficultyHardDesc =>
+      'Daha kısa süre. Yanlış hamlede 5 saniye kaybedersin.';
 
   @override
-  String get dailyRewardTitle => 'GÜNLÜK ÖDÜL';
+  String get dailyRewardTitle => 'Günlük ödül';
 
   @override
   String get dailyRewardClaimBody =>
-      'Bugünkü hediyeni al. Her gün gel, ödül büyüsün.';
+      'Her gün uğra, yedi gün boyunca daha çok altın kazan.';
 
   @override
   String get dailyRewardClaimedBody =>
@@ -281,7 +281,7 @@ class AppLocalizationsTr extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String streakString = streakNumberFormat.format(streak);
 
-    return 'Seri: $streakString gün';
+    return '$streakString gündür üst üste oynuyorsun';
   }
 
   @override
@@ -291,7 +291,7 @@ class AppLocalizationsTr extends AppLocalizations {
     );
     final String dayString = dayNumberFormat.format(day);
 
-    return 'G$dayString';
+    return '$dayString. gün';
   }
 
   @override
@@ -304,7 +304,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get comeAgainTomorrow => 'Yarın tekrar gel';
 
   @override
-  String get achievementsTitle => 'BAŞARILAR';
+  String get achievementsTitle => 'Başarılar';
 
   @override
   String get achGreetingEmpty =>
@@ -312,23 +312,19 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get achGreetingFlow =>
-      'Akışın ateş gibi — sen bu oyunun ritmini çözmüşsün.';
+      'Art arda doğru hamlelerle güçlü bir seri yakaladın.';
 
   @override
-  String get achGreetingStars =>
-      'Yıldız koleksiyonun parlıyor. Böyle devam, efsane oluyorsun.';
+  String get achGreetingStars => 'Yıldız koleksiyonun büyüyor.';
 
   @override
-  String get achGreetingVeteran =>
-      'İyi gidiyorsun. Laboratuvar senin temposuna ayak uyduruyor.';
+  String get achGreetingVeteran => 'Zor bölümler bile hızını kesemiyor.';
 
   @override
-  String get achGreetingProgress =>
-      'Güzel ilerleme. Her net bölüm seni daha ustalaştırıyor.';
+  String get achGreetingProgress => 'Her bölümde biraz daha ustalaşıyorsun.';
 
   @override
-  String get achGreetingStarter =>
-      'İlk adımların sağlam. Birkaç bölüm daha, başarılar yağacak.';
+  String get achGreetingStarter => 'İlk bölüm tamam. Sırada yeni rozetler var.';
 
   @override
   String get statLevel => 'Bölüm';
@@ -337,10 +333,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get statStars => 'Yıldız';
 
   @override
-  String get statCoins => 'Coin';
+  String get statCoins => 'Altın';
 
   @override
-  String get statFlow => 'Akış';
+  String get statFlow => 'Seri';
 
   @override
   String get statUnlocked => 'Açık';
@@ -352,19 +348,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String get achievementPerfectSort => 'Kusursuz Sıralama';
 
   @override
-  String get achievementPerfectSortDesc => 'Par içinde, yardım almadan bitir';
+  String get achievementPerfectSortDesc =>
+      'Yardım almadan hedef hamle sayısında veya daha az hamlede bitir.';
 
   @override
-  String get achievementUnderPar => 'Par Altı';
+  String get achievementUnderPar => 'Hedefe ulaştın';
 
   @override
-  String get achievementUnderParDesc => 'Hedef hamleden fazla kullanma';
+  String get achievementUnderParDesc => 'Hedef hamle sayısını aşmadan bitir.';
 
   @override
-  String get achievementNoUndo => 'Geri Almasız';
+  String get achievementNoUndo => 'Tek seferde';
 
   @override
-  String get achievementNoUndoDesc => 'Hiç geri alma kullanmadan bitir';
+  String get achievementNoUndoDesc => 'Bir hamleyi bile geri almadan bitir.';
 
   @override
   String get achievementNoHint => 'İpucusuz';
@@ -382,16 +379,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get achievementNewRecord => 'Yeni Rekor';
 
   @override
-  String get achievementNewRecordDesc => 'Kendi en iyi hamleni kır';
+  String get achievementNewRecordDesc => 'Kendi hamle rekorunu geç.';
 
   @override
-  String get achievementFirstTry => 'İlk Deneme';
+  String get achievementFirstTry => 'İlk denemede';
 
   @override
   String get achievementFirstTryDesc => 'Yeniden başlamadan tamamla';
 
   @override
-  String get achievementNoExtraTube => 'Ekstra Tüpsüz';
+  String get achievementNoExtraTube => 'Ek tüp olmadan';
 
   @override
   String get achievementNoExtraTubeDesc => 'Ek tüp eklemeden bitir';
@@ -409,7 +406,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get addTube => 'Tüp ekle';
 
   @override
-  String get perfect => 'MÜKEMMEL!';
+  String get perfect => 'Harika!';
 
   @override
   String levelCompleted(int level) {
@@ -430,14 +427,14 @@ class AppLocalizationsTr extends AppLocalizations {
     );
     final String parString = parNumberFormat.format(par);
 
-    return '$movesString hamle  •  Par $parString';
+    return '$movesString hamle  •  Hedef $parString';
   }
 
   @override
-  String get newRecordAchievements => 'YENİ REKOR • BAŞARILAR';
+  String get newRecordAchievements => 'Yeni rekor';
 
   @override
-  String get achievementsHeader => 'BAŞARILAR';
+  String get achievementsHeader => 'Başarılar';
 
   @override
   String assistancePenalty(int amount) {
@@ -445,26 +442,26 @@ class AppLocalizationsTr extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String amountString = amountNumberFormat.format(amount);
 
-    return 'İpucu cezası: -$amountString coin';
+    return 'İpucu cezası: -$amountString altın';
   }
 
   @override
   String get doubleReward => 'ÖDÜLÜ 2X AL';
 
   @override
-  String get goToLevels => 'BÖLÜMLER';
+  String get goToLevels => 'Bölümler';
 
   @override
-  String get continueNext => 'DEVAM';
+  String get continueNext => 'Sonraki bölüm';
 
   @override
-  String get backToLevelSelect => 'Bölüm seçimine dön';
+  String get backToLevelSelect => 'Bölümlere dön';
 
   @override
   String get bestLabel => 'En iyi';
 
   @override
-  String get flowCombo => 'Akış Kombo';
+  String get flowCombo => 'Seri';
 
   @override
   String get extraTube => 'Ekstra tüp';
@@ -491,10 +488,10 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get newRule => 'YENİ KURAL';
+  String get newRule => 'Yeni kural';
 
   @override
-  String get gotItStart => 'ANLADIM, BAŞLA';
+  String get gotItStart => 'Başlayalım';
 
   @override
   String get firstTimeTipOnly => 'Bu bilgi yalnızca ilk sefer gösterilir';
@@ -517,31 +514,31 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mechanicBasicsCaption => 'Seç → Dök → Sırala';
 
   @override
-  String get mechanicHiddenTitle => 'GİZLİ TÜP';
+  String get mechanicHiddenTitle => 'Gizli renkler';
 
   @override
   String get mechanicHiddenHeadline => 'Sadece en üst renk görünür';
 
   @override
   String get mechanicHiddenBody =>
-      'Bu tüpte yalnızca en üstteki rengi görürsün. Altındaki katmanlar sisli kalır; üstü boşalınca sırayla açılır.';
+      'Gizli tüpte yalnızca en üstteki rengi görebilirsin. Her döküşte bir sonraki renk ortaya çıkar.';
 
   @override
   String get mechanicHiddenTip =>
-      'Üst grubu boşaltmadan kör dökme — önce üstü temizle, altını gör, sonra karar ver.';
+      'Üstteki rengi dökerek sıradaki katmanı keşfet.';
 
   @override
   String get mechanicHiddenCaption => 'Üst renk açık • alt sisli';
 
   @override
-  String get mechanicMixTitle => 'RENK KARIŞTIRMA';
+  String get mechanicMixTitle => 'Renk karışımları';
 
   @override
-  String get mechanicMixHeadline => 'İki renk birleşip yenisini üretir';
+  String get mechanicMixHeadline => 'İki renkten yeni bir renk oluştur';
 
   @override
   String get mechanicMixBody =>
-      'Belirli renkleri üst üste dökersen karışır ve yeni bir renk oluşur. Üstte gösterilen denklemleri takip et.';
+      'Ekrandaki tariflere bak. Örneğin kırmızı ile sarıyı birleştirerek turuncu elde edebilirsin.';
 
   @override
   String get mechanicMixTip =>
@@ -551,31 +548,31 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mechanicMixCaption => 'Kırmızı + Sarı = Turuncu';
 
   @override
-  String get mechanicFrozenTitle => 'DONMUŞ TÜP';
+  String get mechanicFrozenTitle => 'Buzlu tüp';
 
   @override
-  String get mechanicFrozenHeadline => 'Bir süre dokunulmaz';
+  String get mechanicFrozenHeadline => 'Buz çözülene kadar bekle';
 
   @override
   String get mechanicFrozenBody =>
-      'Buzlu tüpe ne dökebilirsin ne de ondan alabilirsin. Belirli hamle sayısı geçince buz çözülür.';
+      'Buz çözülene kadar bu tüpten sıvı alamaz veya içine sıvı dökemezsin.';
 
   @override
   String get mechanicFrozenTip =>
-      'Çözülene kadar diğer tüplerle yolu aç; buz açılınca hemen kullan.';
+      'Ekrandaki kar tanesini takip et. Her hamlede buzun çözülmesine bir adım daha yaklaşacaksın.';
 
   @override
   String get mechanicFrozenCaption => 'Hamle bekle → buz açılsın';
 
   @override
-  String get mechanicLockedTitle => 'KİLİTLİ TÜP';
+  String get mechanicLockedTitle => 'Kilitli tüp';
 
   @override
-  String get mechanicLockedHeadline => 'Önce başka tüp bitmeli';
+  String get mechanicLockedHeadline => 'Önce diğer tüpleri tamamla';
 
   @override
   String get mechanicLockedBody =>
-      'Kilitli tüp kapalıdır. Belirli sayıda tüpü tamamlayınca kilit açılır.';
+      'Diğer tüpleri tamamladıkça kilit açılır. Açılana kadar bu tüpü kullanamazsın.';
 
   @override
   String get mechanicLockedTip =>
@@ -585,7 +582,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mechanicLockedCaption => 'Tamamla → kilit açılsın';
 
   @override
-  String get mechanicHeatedTitle => 'ISITICI TÜP';
+  String get mechanicHeatedTitle => 'Isıtıcı';
 
   @override
   String get mechanicHeatedHeadline => 'Atık sıvıyı buharlaştır';
@@ -602,7 +599,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mechanicHeatedCaption => 'Atık → buhar';
 
   @override
-  String get mechanicValveTitle => 'TEK YÖNLÜ VALF';
+  String get mechanicValveTitle => 'Tek yönlü valf';
 
   @override
   String get mechanicValveHeadline => 'Sadece içeri dökülür';
@@ -619,7 +616,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mechanicValveCaption => 'Sadece içeri';
 
   @override
-  String get mechanicPortalTitle => 'PORTAL ÇİFTİ';
+  String get mechanicPortalTitle => 'Portallar';
 
   @override
   String get mechanicPortalHeadline => 'Birinden gir, diğerinden çık';
@@ -636,7 +633,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mechanicPortalCaption => 'A girişi → B çıkışı';
 
   @override
-  String get mechanicBombTitle => 'BOMBA TÜPÜ';
+  String get mechanicBombTitle => 'Bomba';
 
   @override
   String get mechanicBombHeadline => 'Süre dolmadan tamamla';
@@ -653,10 +650,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mechanicBombCaption => 'Sayaç bitmeden doldur';
 
   @override
-  String get mechanicNarrowTitle => 'DAR TÜP';
+  String get mechanicNarrowTitle => 'Dar tüp';
 
   @override
-  String get mechanicNarrowHeadline => 'Kapasitesi 2 olan tampon';
+  String get mechanicNarrowHeadline => 'Bu tüpe iki katman sığar';
 
   @override
   String get mechanicNarrowBody =>
@@ -670,7 +667,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mechanicNarrowCaption => 'Kapasite 2 • boş bitir';
 
   @override
-  String get mechanicMovingTitle => 'HAREKETLİ DÜZEN';
+  String get mechanicMovingTitle => 'Hareketli tüpler';
 
   @override
   String get mechanicMovingHeadline => 'Tüpler yer değiştirir';
@@ -680,25 +677,24 @@ class AppLocalizationsTr extends AppLocalizations {
       'Belirli hamlelerde tahta kayar ve tüplerin sırası değişir. Aynı tüplerdir — sadece konumları oynar.';
 
   @override
-  String get mechanicMovingTip =>
-      'Hangi tüpün hangisi olduğunu id’lerden / renklerden takip et.';
+  String get mechanicMovingTip => 'Tüplerin yerini üstteki renkten takip et.';
 
   @override
   String get mechanicMovingCaption => 'Her 3 hamlede kayar';
 
   @override
-  String get mechanicBossTitle => 'BOSS DENEYİ';
+  String get mechanicBossTitle => 'Büyük sınav';
 
   @override
   String get mechanicBossHeadline => 'Daha sert kurallar';
 
   @override
   String get mechanicBossBody =>
-      'Boss seviyelerinde hamle limiti vardır ve birden fazla özel kural bir arada gelebilir. Daha planlı oyna.';
+      'Hamle sayın sınırlı. Özel kurallara dikkat ederek tüm renkleri ayır.';
 
   @override
   String get mechanicBossTip =>
-      'Par skoruna yakın kal; gereksiz undo ve dağınık dökmelerden kaçın.';
+      'Her hamleden önce bir sonraki rengi nereye dökeceğini düşün.';
 
   @override
   String get mechanicBossCaption => 'Limit + özel kurallar';
@@ -735,13 +731,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsTooltip => 'Ayarlar';
 
   @override
-  String get pausedTitle => 'OYUN DURAKLATILDI';
+  String get pausedTitle => 'Kısa bir mola';
 
   @override
-  String get pausedBody => 'Sayaç ve geri sayım sesleri durduruldu.';
+  String get pausedBody => 'Hazır olduğunda kaldığın yerden devam et.';
 
   @override
-  String get resumeCta => 'DEVAM ET';
+  String get resumeCta => 'Devam et';
 
   @override
   String tempoBadge(String difficulty, int seconds) {
@@ -761,23 +757,23 @@ class AppLocalizationsTr extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String movesString = movesNumberFormat.format(moves);
 
-    return 'BOSS • $movesString HAMLE';
+    return '$movesString hamle kaldı';
   }
 
   @override
-  String get hiddenLiquid => 'GİZLİ SIVI';
+  String get hiddenLiquid => 'Gizli renk';
 
   @override
-  String get frozenTube => 'DONMUŞ TÜP';
+  String get frozenTube => 'Buzlu tüp';
 
   @override
-  String get iceCleared => 'BUZ AÇILDI';
+  String get iceCleared => 'Buz çözüldü';
 
   @override
-  String get lockedTube => 'KİLİTLİ TÜP';
+  String get lockedTube => 'Kilitli tüp';
 
   @override
-  String get lockOpened => 'KİLİT AÇILDI';
+  String get lockOpened => 'Kilit açıldı';
 
   @override
   String heatBurn(int remaining) {
@@ -794,14 +790,14 @@ class AppLocalizationsTr extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String remainingString = remainingNumberFormat.format(remaining);
 
-    return 'ISI TÜPÜ • $remainingString';
+    return 'Isıtıcı • $remainingString';
   }
 
   @override
-  String get portalPair => 'PORTAL ÇİFTİ';
+  String get portalPair => 'Portallar';
 
   @override
-  String get oneWayValve => 'TEK YÖNLÜ VALF';
+  String get oneWayValve => 'Tek yönlü valf';
 
   @override
   String bombCountdown(int remaining) {
@@ -809,7 +805,7 @@ class AppLocalizationsTr extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String remainingString = remainingNumberFormat.format(remaining);
 
-    return 'BOMBA • $remainingString';
+    return 'Bomba • $remainingString';
   }
 
   @override
@@ -818,14 +814,14 @@ class AppLocalizationsTr extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String movesString = movesNumberFormat.format(moves);
 
-    return '$movesString HAMLEDE HAREKET';
+    return '$movesString hamlede bir değişim';
   }
 
   @override
-  String get narrowTubeCap2 => 'DAR TÜP • KAPASİTE 2';
+  String get narrowTubeCap2 => 'Dar tüp • 2 katman';
 
   @override
-  String get hiddenMix => 'GİZLİ KARIŞIM';
+  String get hiddenMix => 'Gizli karışım';
 
   @override
   String get portalFlow => 'PORTAL AKIŞI!';
@@ -869,7 +865,7 @@ class AppLocalizationsTr extends AppLocalizations {
     );
     final String costString = costNumberFormat.format(cost);
 
-    return 'Yetersiz coin ($costString).';
+    return 'Yetersiz altın ($costString).';
   }
 
   @override
@@ -882,7 +878,7 @@ class AppLocalizationsTr extends AppLocalizations {
     );
     final String costString = costNumberFormat.format(cost);
 
-    return '-$costString coin • $title tekrar açıldı';
+    return '-$costString altın • $title tekrar açıldı';
   }
 
   @override
@@ -906,8 +902,18 @@ class AppLocalizationsTr extends AppLocalizations {
     );
     final String costString = costNumberFormat.format(cost);
 
-    return 'İpucu: -$costString coin';
+    return 'İpucu: -$costString altın';
   }
+
+  @override
+  String get noMovesLeft => 'Hamle kalmadı';
+
+  @override
+  String get noSolutionLeft => 'Çözüm kalmadı';
+
+  @override
+  String get deadEndHint =>
+      'Bu dizilimle bölümü tamamlayamazsın. Son hamleni geri alabilir veya yeniden deneyebilirsin.';
 
   @override
   String get noHintAvailable => 'Şu an uygun ipucu bulunamadı.';
@@ -933,7 +939,7 @@ class AppLocalizationsTr extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String floorString = floorNumberFormat.format(floor);
 
-    return '-$deductedString kredi • başarısız deneme (min $floorString)';
+    return '−$deductedString altın • Alt sınır $floorString';
   }
 
   @override
@@ -951,7 +957,7 @@ class AppLocalizationsTr extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String deductedString = deductedNumberFormat.format(deducted);
 
-    return '-$deductedString kredi • yeniden başla';
+    return 'Yeniden başlattın. −$deductedString altın';
   }
 
   @override
@@ -961,7 +967,7 @@ class AppLocalizationsTr extends AppLocalizations {
     );
     final String costString = costNumberFormat.format(cost);
 
-    return 'Yetersiz coin ($costString)';
+    return 'Yetersiz altın ($costString)';
   }
 
   @override
@@ -984,7 +990,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get tipUnlockPaidBody =>
-      'Bu kuralı ilk sefer ücretsiz gördün.\nTekrar okumak için coin harcanır.';
+      'Bu kuralı ilk sefer ücretsiz gördün.\nTekrar okumak için altın harcanır.';
 
   @override
   String get tipUnlockAdBody =>
@@ -1021,7 +1027,7 @@ class AppLocalizationsTr extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String floorString = floorNumberFormat.format(floor);
 
-    return 'Başarısız deneme: -$amountString kredi (borç min $floorString).';
+    return 'Deneme başına $amountString altın düşer. Bakiyen $floorString altının altına inmez.';
   }
 
   @override
@@ -1034,7 +1040,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get bossFailHint =>
-      'Boss deneyi hamle sınırını aştı. Karışımları ve boş tüpleri daha planlı kullan.';
+      'Bir sonraki denemede boş tüpleri nasıl kullanacağını önceden planla.';
 
   @override
   String get debtLimitRetryHint =>
@@ -1044,7 +1050,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get retryWithAd => 'REKLAM İZLE • TEKRAR';
 
   @override
-  String get retryAgain => 'YENİDEN DENE';
+  String get retryAgain => 'Yeniden dene';
 
   @override
   String get vaporized => 'BUHARLAŞTI!';
@@ -1158,4 +1164,67 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get developerModeDisable => 'Geliştirici modunu kapat';
+
+  @override
+  String get privacyPolicy => 'Gizlilik Politikası';
+
+  @override
+  String get aboutUs => 'Hakkımızda';
+
+  @override
+  String get aboutStudio =>
+      'TaslakTech olarak Kanada’da mobil oyunlar ve iletişim uygulamaları geliştiriyoruz.';
+
+  @override
+  String get otherProducts => 'Diğer ürünlerimiz';
+
+  @override
+  String get esimstepDescription => 'Yurt dışında internet ve arama';
+
+  @override
+  String get vonuqDescription => 'Mobil interkom';
+
+  @override
+  String get icbcDescription => 'BC ehliyet sınavına hazırlık';
+
+  @override
+  String get sendFastMailDescription => 'E-posta pazarlama otomasyonu';
+
+  @override
+  String get guidePick => 'Üstteki rengi seçmek için tüpe dokun.';
+
+  @override
+  String get guideEmpty => 'Şimdi boş tüpe dokun.';
+
+  @override
+  String get guideMatch => 'Aynı renkleri üst üste dök.';
+
+  @override
+  String get guideGoal => 'Her tüpü tek renkle doldur.';
+
+  @override
+  String get hexaDescription => 'Altıgen bulmaca';
+
+  @override
+  String get galaxy => 'Galaksi';
+
+  @override
+  String get ocean => 'Okyanus';
+
+  @override
+  String get sunset => 'Gün batımı';
+
+  @override
+  String get reportAd => 'Reklamı bildir';
+
+  @override
+  String get adPrivacyOptions => 'Reklam gizlilik seçenekleri';
+
+  @override
+  String get adPrivacyBody =>
+      'İlerlemen ve ayarların cihazında saklanır. Google AdMob, kişiselleştirilmemiş reklamlar sunmak, performanslarını ölçmek ve sahtekârlığı önlemek için IP adresini, cihaz tanımlayıcılarını, reklam etkileşimlerini ve tanılama verilerini işleyebilir.';
+
+  @override
+  String get privacyBody =>
+      'Oyun kişisel veri toplamaz. İlerlemen ve tercihlerin cihazında saklanır. Uygulama verilerini silerek kayıtları kaldırabilirsin.';
 }

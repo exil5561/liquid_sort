@@ -16,6 +16,7 @@ class GameControls extends StatelessWidget {
     required this.onAddTube,
     this.undoCostCoins,
     this.hintCostCoins,
+    this.restartFree = false,
     this.undoFree = false,
     this.hintFree = false,
     this.hintEnabled = true,
@@ -26,6 +27,7 @@ class GameControls extends StatelessWidget {
   final bool canAddTube;
   final bool enabled;
   final bool hintEnabled;
+  final bool restartFree;
   final bool undoFree;
   final bool hintFree;
   final int? undoCostCoins;
@@ -47,15 +49,15 @@ class GameControls extends StatelessWidget {
           label: l10n.undo,
           costBadge: undoFree
               ? _CostBadge.free(l10n.free)
-              : _CostBadge.coins(
-                  undoCostCoins ?? GameEconomy.undoCoinCost,
-                ),
+              : _CostBadge.coins(undoCostCoins ?? GameEconomy.undoCoinCost),
           onTap: enabled && canUndo ? onUndo : null,
         ),
         _ControlButton(
           icon: Icons.restart_alt_rounded,
           label: l10n.restart,
-          costBadge: _CostBadge.coins(GameEconomy.failurePenaltyCoins),
+          costBadge: restartFree
+              ? _CostBadge.free(l10n.free)
+              : _CostBadge.coins(GameEconomy.failurePenaltyCoins),
           onTap: enabled ? onRestart : null,
         ),
         _ControlButton(
@@ -65,9 +67,7 @@ class GameControls extends StatelessWidget {
           accent: const Color(0xFFFFC12A),
           costBadge: hintFree
               ? _CostBadge.free(l10n.free)
-              : _CostBadge.coins(
-                  hintCostCoins ?? GameEconomy.hintCoinCost,
-                ),
+              : _CostBadge.coins(hintCostCoins ?? GameEconomy.hintCoinCost),
           onTap: enabled && hintEnabled ? onHint : null,
         ),
         _ControlButton(
@@ -129,16 +129,16 @@ class _ControlButton extends StatelessWidget {
               onTap: onTap,
               borderRadius: BorderRadius.circular(14),
               child: Container(
-                height: 52,
+                height: 62,
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [Color(0xFF182A43), Color(0xFF091323)],
+                    colors: [Color(0xFF343C80), Color(0xFF1C2052)],
                   ),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFF43546E)),
+                  border: Border.all(color: const Color(0xFF5966AA)),
                   boxShadow: const [
                     BoxShadow(
                       color: Color(0x6600030B),
@@ -171,9 +171,9 @@ class _ControlButton extends StatelessWidget {
                           label,
                           maxLines: 1,
                           style: const TextStyle(
-                            color: Color(0xFFD6DEEA),
+                            color: Color(0xFFF5F4FF),
                             fontWeight: FontWeight.w700,
-                            fontSize: 10.5,
+                            fontSize: 12,
                           ),
                         ),
                       ),
@@ -214,7 +214,7 @@ class _CostBadgeChip extends StatelessWidget {
         style: const TextStyle(
           color: AppColors.cyan,
           fontWeight: FontWeight.w900,
-          fontSize: 10,
+          fontSize: 11,
         ),
       );
     }
@@ -233,7 +233,7 @@ class _CostBadgeChip extends StatelessWidget {
           style: const TextStyle(
             color: Color(0xFFE8EEF8),
             fontWeight: FontWeight.w900,
-            fontSize: 10,
+            fontSize: 11,
           ),
         ),
       ],

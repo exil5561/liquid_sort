@@ -2,19 +2,23 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../app/theme/app_colors.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class CosmicBackdrop extends StatefulWidget {
+import '../../app/theme/app_colors.dart';
+import '../../features/progress/data/progress_repository.dart';
+import 'scenes.dart';
+
+class CosmicBackdrop extends ConsumerStatefulWidget {
   const CosmicBackdrop({super.key, required this.child, this.safeArea = true});
 
   final Widget child;
   final bool safeArea;
 
   @override
-  State<CosmicBackdrop> createState() => _CosmicBackdropState();
+  ConsumerState<CosmicBackdrop> createState() => _CosmicBackdropState();
 }
 
-class _CosmicBackdropState extends State<CosmicBackdrop>
+class _CosmicBackdropState extends ConsumerState<CosmicBackdrop>
     with SingleTickerProviderStateMixin {
   late final AnimationController _drift;
   Offset _pointer = Offset.zero;
@@ -36,6 +40,12 @@ class _CosmicBackdropState extends State<CosmicBackdrop>
 
   @override
   Widget build(BuildContext context) {
+    final sky = ref.watch(skyProvider);
+    final still =
+        MediaQuery.disableAnimationsOf(context) ||
+        ref.watch(progressRepositoryProvider).reducedAnimations;
+    if (still && _drift.isAnimating) _drift.stop();
+    if (!still && !_drift.isAnimating) _drift.repeat();
     final content = widget.safeArea
         ? SafeArea(child: widget.child)
         : widget.child;
@@ -61,7 +71,7 @@ class _CosmicBackdropState extends State<CosmicBackdrop>
                   return Transform.translate(
                     offset: Offset(
                       _pointer.dx * -8 + math.sin(phase) * 3,
-                      _pointer.dy * -6 + math.cos(phase * .7) * 3,
+                      _pointer.dy * -6 + math.cos(phase) * 3,
                     ),
                     child: Transform.scale(scale: 1.055, child: child),
                   );
@@ -91,6 +101,31 @@ class _CosmicBackdropState extends State<CosmicBackdrop>
                   ),
                 ),
               ),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      sky.top.withValues(alpha: .52),
+                      sky.base.withValues(alpha: .48),
+                      sky.base.withValues(alpha: .90),
+                    ],
+                  ),
+                ),
+              ),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    center: const Alignment(.15, -.16),
+                    radius: .82,
+                    colors: [
+                      sky.glow.withValues(alpha: .40),
+                      sky.glow.withValues(alpha: 0),
+                    ],
+                  ),
+                ),
+              ),
               content,
             ],
           ),
@@ -111,7 +146,7 @@ class _FloatingStarPainter extends CustomPainter {
       final baseX = random.nextDouble() * size.width;
       final baseY = random.nextDouble() * size.height;
       final speed = 8 + random.nextDouble() * 18;
-      final y = (baseY - progress * speed + size.height) % size.height;
+      final y = baseY + math.sin(progress * math.pi * 2 + index) * speed;
       final twinkle =
           .2 +
           .55 *

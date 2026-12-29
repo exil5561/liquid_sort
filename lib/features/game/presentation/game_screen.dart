@@ -8,6 +8,7 @@ import '../../../app/theme/app_colors.dart';
 import '../../../core/ads/ad_service.dart';
 import '../../../core/audio/audio_service.dart';
 import '../../../core/services/premium_feedback_service.dart';
+import '../../../core/services/feedback_service.dart';
 import '../../../core/widgets/cosmic_backdrop.dart';
 import '../../../core/widgets/glass_panel.dart';
 import '../../../core/widgets/premium_navigation.dart';
@@ -34,16 +35,14 @@ import 'premium/premium_pour.dart';
 import 'premium/premium_visuals.dart';
 import 'widgets/flow_combo_bar.dart';
 import 'widgets/game_controls.dart';
+import 'widgets/guide.dart';
 import 'widgets/level_complete_overlay.dart';
 import 'widgets/mechanic_intro_dialog.dart';
 import 'widgets/tube_board.dart';
 
-enum _AssistKind { hint, undo }
-
-enum _TipUnlockChoice { cancel, pay, watchAd }
-
 class GameScreen extends ConsumerStatefulWidget {
-  const GameScreen({super.key, required this.level});
+  const GameScreen({super.key, required this.level, this.fromHome = false});
+  final bool fromHome;
 
   final int level;
 
@@ -71,6 +70,8 @@ class _GameScreenState extends ConsumerState<GameScreen>
   LevelResult? _levelResult;
   bool _isPaused = false;
   bool _showingMechanicIntro = false;
+  bool _teaching = true;
+  bool _streamStarted = false;
   LiquidColorId? _mixedColor;
   LiquidColorId? _evaporatedColor;
   String _specialMessage = '';
@@ -135,6 +136,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
     );
     if (!_reducedMotion) _ambientController.repeat();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       _startLevel(widget.level, resetAttempt: true);
       unawaited(ref.read(audioServiceProvider).startMusic());
       unawaited(_presentMechanicIntrosIfNeeded(widget.level));
@@ -145,10 +147,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     switch (state) {
       case AppLifecycleState.resumed:
-        // Only resume audio if the in-game pause overlay is not open.
-        if (!_isPaused) {
-          unawaited(ref.read(audioServiceProvider).resumeMusic());
-        }
+        break;
       case AppLifecycleState.paused:
       case AppLifecycleState.hidden:
       case AppLifecycleState.detached:
@@ -159,12 +158,17 @@ class _GameScreenState extends ConsumerState<GameScreen>
   }
 
   void _startLevel(int level, {bool resetAttempt = false}) {
+    ref.read(adServiceProvider).preload();
     final progress = ref.read(progressRepositoryProvider);
     ref.read(gameControllerProvider.notifier).startLevel(level);
     final game = ref.read(gameControllerProvider);
     ref
         .read(tempoControllerProvider.notifier)
-        .start(game.parMoves, boss: CampaignLevels.byNumber(level).isBoss);
+        .start(
+          game.parMoves,
+          practice: level == 1,
+          boss: CampaignLevels.byNumber(level).isBoss,
+        );
     ref.read(flowComboControllerProvider.notifier).reset();
     ref.read(rewardControllerProvider.notifier).reset();
     _pourController.reset();
@@ -191,208 +195,13 @@ class _GameScreenState extends ConsumerState<GameScreen>
   }
 
   Future<void> _openMechanicTip(MechanicKind kind) async {
-    if (_showingMechanicIntro || _isPaused) return;
-    final intro = MechanicIntros.byKind(kind);
-    final l10n = context.l10n;
-    final rewards = _rewards;
-    final cost = GameEconomy.mechanicTipReplayCost;
-    final balance = rewards?.coins ?? 0;
-    final canAfford = rewards != null && balance >= cost;
-
-    final choice = await showDialog<_TipUnlockChoice>(
-      context: context,
-      barrierColor: const Color(0xCC040814),
-      builder: (dialogContext) {
-        final dialogL10n = dialogContext.l10n;
-        return Dialog(
-          backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 28),
-          child: GlassPanel(
-            padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  intro.title(dialogL10n),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: .3,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  canAfford
-                      ? dialogL10n.tipUnlockPaidBody
-                      : dialogL10n.tipUnlockAdBody,
-                  textAlign: TextAlign.center,
-                  softWrap: true,
-                  style: const TextStyle(
-                    color: AppColors.textMuted,
-                    fontWeight: FontWeight.w600,
-                    height: 1.4,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0x332A1A00),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0x88FFC13A)),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        canAfford
-                            ? Icons.monetization_on_rounded
-                            : Icons.ondemand_video_rounded,
-                        color: canAfford
-                            ? const Color(0xFFFFC13A)
-                            : AppColors.cyan,
-                        size: 28,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        canAfford ? '$cost' : dialogL10n.ad,
-                        style: TextStyle(
-                          color: canAfford
-                              ? const Color(0xFFFFC13A)
-                              : AppColors.cyan,
-                          fontSize: canAfford ? 28 : 22,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      dialogL10n.yourBalance,
-                      style: const TextStyle(
-                        color: AppColors.textMuted,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const Icon(
-                      Icons.monetization_on_rounded,
-                      color: Color(0xFFFFC13A),
-                      size: 15,
-                    ),
-                    const SizedBox(width: 3),
-                    Text(
-                      '$balance',
-                      style: TextStyle(
-                        color: canAfford ? AppColors.text : AppColors.coral,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                    Text(
-                      ' / $cost',
-                      style: const TextStyle(
-                        color: AppColors.textMuted,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextButton(
-                        onPressed: () => Navigator.pop(
-                          dialogContext,
-                          _TipUnlockChoice.cancel,
-                        ),
-                        child: Text(dialogL10n.cancel),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      flex: 2,
-                      child: FilledButton(
-                        onPressed: () => Navigator.pop(
-                          dialogContext,
-                          canAfford
-                              ? _TipUnlockChoice.pay
-                              : _TipUnlockChoice.watchAd,
-                        ),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: canAfford
-                              ? const Color(0xFFFFC13A)
-                              : AppColors.cyan,
-                          foregroundColor: const Color(0xFF081018),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              canAfford
-                                  ? Icons.monetization_on_rounded
-                                  : Icons.play_circle_filled_rounded,
-                              size: 18,
-                            ),
-                            const SizedBox(width: 5),
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                canAfford
-                                    ? dialogL10n.payCost(cost)
-                                    : dialogL10n.watchAd,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w900,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-    if (choice == null || choice == _TipUnlockChoice.cancel || !mounted) {
+    if (_showingMechanicIntro ||
+        _busy ||
+        _isPaused ||
+        ref.read(gameControllerProvider).status != GameStatus.playing) {
       return;
     }
-
-    if (choice == _TipUnlockChoice.pay) {
-      if (rewards == null || !await rewards.spendCoins(cost)) {
-        if (!mounted) return;
-        _showToast(l10n.insufficientCoins(cost));
-        return;
-      }
-    } else {
-      final ads = ref.read(adServiceProvider);
-      await ads.loadRewarded();
-      final rewarded = await ads.showRewarded();
-      if (!rewarded || !mounted) {
-        _showToast(l10n.adFailed);
-        return;
-      }
-    }
-    if (!mounted) return;
-
+    final intro = MechanicIntros.byKind(kind);
     setState(() => _showingMechanicIntro = true);
     ref.read(tempoControllerProvider.notifier).pause();
     await showMechanicIntroDialog(context, intro);
@@ -401,15 +210,10 @@ class _GameScreenState extends ConsumerState<GameScreen>
     if (!_isPaused) {
       ref.read(tempoControllerProvider.notifier).resume();
     }
-    _showToast(
-      choice == _TipUnlockChoice.pay
-          ? l10n.reopenPaid(cost, intro.title(l10n))
-          : l10n.reopenAd(intro.title(l10n)),
-    );
   }
 
   Future<void> _presentMechanicIntrosIfNeeded(int level) async {
-    if (!mounted) return;
+    if (!mounted || level == 1) return;
     final progress = ref.read(progressRepositoryProvider);
     final definition = CampaignLevels.byNumber(level);
     final unseen = MechanicIntros.forLevel(definition)
@@ -425,6 +229,10 @@ class _GameScreenState extends ConsumerState<GameScreen>
       await showMechanicIntroDialog(context, intro);
       await progress.markMechanicIntroSeen(intro.storageKey);
     }
+    // A first encounter includes one guided move, with no cost or rating penalty.
+    if (mounted && ref.read(gameControllerProvider).currentLevel == level) {
+      await ref.read(gameControllerProvider.notifier).showHint(tutorial: true);
+    }
 
     if (!mounted) return;
     setState(() => _showingMechanicIntro = false);
@@ -434,14 +242,15 @@ class _GameScreenState extends ConsumerState<GameScreen>
   }
 
   void _pauseGame() {
+    if (_isPaused) return;
     final game = ref.read(gameControllerProvider);
-    unawaited(ref.read(audioServiceProvider).stopEffects());
-    unawaited(ref.read(audioServiceProvider).pauseMusic());
     if (game.status == GameStatus.completed ||
         game.status == GameStatus.failed) {
       return;
     }
     ref.read(tempoControllerProvider.notifier).pause();
+    unawaited(ref.read(audioServiceProvider).stopEffects());
+    unawaited(ref.read(audioServiceProvider).pauseMusic());
     _ambientController.stop();
     if (mounted && !_isPaused) setState(() => _isPaused = true);
   }
@@ -452,7 +261,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
         game.status != GameStatus.animating) {
       return;
     }
-    if (game.status == GameStatus.playing) {
+    if (!_showingMechanicIntro && !_busy) {
       ref.read(tempoControllerProvider.notifier).resume();
     }
     if (!_reducedMotion && !_ambientController.isAnimating) {
@@ -462,50 +271,36 @@ class _GameScreenState extends ConsumerState<GameScreen>
     setState(() => _isPaused = false);
   }
 
-  void _togglePause() => _isPaused ? _resumeGame() : _pauseGame();
+  void _togglePause() {
+    if (_showingMechanicIntro) return;
+    _isPaused ? _resumeGame() : _pauseGame();
+  }
 
   void _stopForExit() {
+    if (_isPaused) unawaited(ref.read(audioServiceProvider).resumeMusic());
     ref.read(tempoControllerProvider.notifier).stop();
     unawaited(ref.read(audioServiceProvider).stopEffects());
   }
 
-  GameDifficulty get _difficulty {
-    final progress = ref.read(progressRepositoryProvider);
-    if (progress is DifficultyPreferences) {
-      return (progress as DifficultyPreferences).difficulty;
-    }
-    return GameDifficulty.normal;
-  }
-
-  Future<void> _maybeShowInterstitialOnExit(int level) async {
-    if (!GameEconomy.shouldShowExitInterstitial(
-      level: level,
-      easyMode: _difficulty == GameDifficulty.easy,
-    )) {
+  void _leaveForLevels() {
+    if (widget.fromHome) {
+      Navigator.of(context).pop(true);
       return;
     }
-    final ads = ref.read(adServiceProvider);
-    await ads.loadInterstitial();
-    await ads.showInterstitial();
-  }
-
-  Future<void> _leaveForLevels() async {
-    final level = ref.read(gameControllerProvider).currentLevel;
-    _stopForExit();
-    await _maybeShowInterstitialOnExit(level);
-    if (!mounted) return;
     Navigator.of(context).pop();
   }
 
-  Future<void> _leaveForHome() async {
-    final level = ref.read(gameControllerProvider).currentLevel;
-    _stopForExit();
-    await _maybeShowInterstitialOnExit(level);
-    if (!mounted) return;
+  void _leaveForHome() {
     Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
   void _synchronizePour() {
+    if (!_streamStarted &&
+        _pendingPour != null &&
+        _pourController.value >= (_premium ? .31 : .22)) {
+      _streamStarted = true;
+      unawaited(ref.read(feedbackServiceProvider).pour());
+    }
     if (_committed ||
         _pendingPour == null ||
         _pourController.value < (_premium ? PremiumPour.commitAt : .54)) {
@@ -520,6 +315,9 @@ class _GameScreenState extends ConsumerState<GameScreen>
     final after = _pendingPour!.tubes.firstWhere(
       (tube) => tube.id == actualDestinationId,
     );
+    if (!after.isCompleted && !_reducedMotion) {
+      unawaited(ref.read(premiumFeedbackServiceProvider).pourLanding());
+    }
     if (!before.isCompleted && after.isCompleted) {
       setState(() => _celebratingTubeId = actualDestinationId);
       _celebrationController.forward(from: 0);
@@ -533,11 +331,12 @@ class _GameScreenState extends ConsumerState<GameScreen>
       milliseconds: _reducedMotion
           ? 220
           : _premium
-          ? 900 + result.move!.amount * 90
+          ? 730 + result.move!.amount * 85
           : 650,
     );
     setState(() {
       _pendingPour = result;
+      _streamStarted = false;
       _committed = false;
       _invalidTubeId = null;
     });
@@ -546,8 +345,11 @@ class _GameScreenState extends ConsumerState<GameScreen>
     if (!_committed) {
       ref.read(gameControllerProvider.notifier).commitPour(result);
     }
-    unawaited(ref.read(premiumFeedbackServiceProvider).pourLanding());
-    ref.read(gameControllerProvider.notifier).finishPourAnimation();
+    ref
+        .read(gameControllerProvider.notifier)
+        .finishPourAnimation(
+          timeExpired: ref.read(tempoControllerProvider).isExpired,
+        );
     final game = ref.read(gameControllerProvider);
     final definition = CampaignLevels.byNumber(game.currentLevel);
     final mixedColor = result.move?.mixedColor;
@@ -605,17 +407,18 @@ class _GameScreenState extends ConsumerState<GameScreen>
     }
 
     if (game.status == GameStatus.failed) {
-      ref.read(tempoControllerProvider.notifier).pause();
-      return;
-    }
-
-    if (ref.read(tempoControllerProvider).isExpired &&
-        game.status == GameStatus.playing) {
-      ref.read(gameControllerProvider.notifier).failLevel();
+      if (_isPaused) {
+        _isPaused = false;
+        unawaited(ref.read(audioServiceProvider).resumeMusic());
+      }
       return;
     }
 
     if (game.status == GameStatus.completed) {
+      if (_isPaused) {
+        _isPaused = false;
+        unawaited(ref.read(audioServiceProvider).resumeMusic());
+      }
       ref.read(tempoControllerProvider.notifier).pause();
       final completedResult = await ref
           .read(rewardControllerProvider.notifier)
@@ -630,12 +433,14 @@ class _GameScreenState extends ConsumerState<GameScreen>
             firstTry: _attempt == 1,
             flow: ref.read(flowComboControllerProvider),
           );
-      if (mounted) setState(() => _levelResult = completedResult);
+      if (!mounted) return;
+      ref.read(adServiceProvider).preload();
+      setState(() => _levelResult = completedResult);
     }
   }
 
   void _onTubeTap(String tubeId) {
-    if (_isPaused || _showingMechanicIntro) return;
+    if (_isPaused || _showingMechanicIntro || _busy) return;
     final game = ref.read(gameControllerProvider);
     if (game.status != GameStatus.playing) return;
     final result = ref.read(gameControllerProvider.notifier).tapTube(tubeId);
@@ -717,18 +522,34 @@ class _GameScreenState extends ConsumerState<GameScreen>
         : null;
   }
 
+  bool _busy = false;
+
+  Future<void> _runControl(Future<void> Function() action) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await action();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _undo() async {
     final game = ref.read(gameControllerProvider);
     if (game.history.isEmpty) return;
     final rewards = _rewards;
-    final useFree = game.freeUndosRemaining > 0;
+    final useFree = game.currentLevel == 1 || game.freeUndosRemaining > 0;
     if (!useFree) {
       if (rewards == null ||
           !await rewards.spendCoins(GameEconomy.undoCoinCost)) {
         if (!mounted) return;
-        await _offerRewardedAssist(kind: _AssistKind.undo);
+        await _offerAssist(hint: false);
         return;
       }
+    }
+    if (!mounted || !identical(ref.read(gameControllerProvider), game)) {
+      if (!useFree) await rewards?.grantCoins(GameEconomy.undoCoinCost);
+      return;
     }
     final applied = ref
         .read(gameControllerProvider.notifier)
@@ -741,6 +562,11 @@ class _GameScreenState extends ConsumerState<GameScreen>
 
   Future<void> _useHint() async {
     final game = ref.read(gameControllerProvider);
+    if (game.currentLevel == 1) {
+      setState(() => _teaching = true);
+      ref.read(audioServiceProvider).play(GameSound.button);
+      return;
+    }
     if (game.hintUses >= GameEconomy.maxHintsPerLevel) {
       _showToast(context.l10n.tipQuotaEmpty);
       return;
@@ -754,19 +580,22 @@ class _GameScreenState extends ConsumerState<GameScreen>
     if (!usedToken) {
       if (!await rewards.spendCoins(GameEconomy.hintCoinCost)) {
         if (!mounted) return;
-        await _offerRewardedAssist(kind: _AssistKind.hint);
+        await _offerAssist(hint: true);
         return;
       }
     }
-    final before = ref.read(gameControllerProvider).hintUses;
-    await ref.read(gameControllerProvider.notifier).showHint();
-    if (!mounted) return;
-    if (ref.read(tempoControllerProvider).isExpired) {
-      ref.read(gameControllerProvider.notifier).failLevel();
-      return;
+
+    if (mounted &&
+        ref.read(gameControllerProvider).status == GameStatus.playing) {
+      ref.read(tempoControllerProvider.notifier).pause();
+      await ref.read(gameControllerProvider.notifier).showHint();
     }
-    final after = ref.read(gameControllerProvider).hintUses;
-    if (after > before) {
+    if (mounted &&
+        !_isPaused &&
+        ref.read(gameControllerProvider).status == GameStatus.playing) {
+      ref.read(tempoControllerProvider.notifier).resume();
+    }
+    if (mounted && ref.read(gameControllerProvider).hintUses > game.hintUses) {
       setState(() {});
       _showToast(
         usedToken
@@ -782,57 +611,108 @@ class _GameScreenState extends ConsumerState<GameScreen>
       }
       if (!mounted) return;
       setState(() {});
-      _showToast(context.l10n.noHintAvailable);
+      if (ref.read(gameControllerProvider).status == GameStatus.playing) {
+        _showToast(context.l10n.noHintAvailable);
+      }
     }
   }
 
-  Future<void> _offerRewardedAssist({required _AssistKind kind}) async {
-    final l10n = context.l10n;
-    final label = kind == _AssistKind.hint ? l10n.assistHint : l10n.assistUndo;
-    final cost = kind == _AssistKind.hint
-        ? GameEconomy.hintCoinCost
-        : GameEconomy.undoCoinCost;
-    final watch = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) {
-        final dialogL10n = dialogContext.l10n;
-        return AlertDialog(
-          backgroundColor: const Color(0xFF101A2E),
-          title: Text(dialogL10n.insufficientCoinsTitle(cost)),
+  Future<void> _offerAssist({required bool hint}) async {
+    final ads = ref.read(adServiceProvider);
+    final l = context.l10n;
+    final rewards = _rewards;
+    if (!ads.rewardedReady.value || rewards == null) {
+      ads.preload();
+      _showToast(
+        l.insufficientCoins(
+          hint ? GameEconomy.hintCoinCost : GameEconomy.undoCoinCost,
+        ),
+      );
+      return;
+    }
+    final clock = ref.read(tempoControllerProvider.notifier);
+    final playing =
+        ref.read(gameControllerProvider).status == GameStatus.playing;
+    if (playing) clock.pause();
+    try {
+      final watch = await showDialog<bool>(
+        context: context,
+        builder: (dialog) => AlertDialog(
+          scrollable: true,
           content: Text(
-            dialogL10n.watchAdEarnAssist(label),
-            softWrap: true,
-            style: const TextStyle(color: AppColors.textMuted),
+            l.watchAdEarnAssist(hint ? l.assistHint : l.assistUndo),
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: Text(dialogL10n.cancel),
+              onPressed: () => Navigator.pop(dialog, false),
+              child: Text(l.cancel),
             ),
-            FilledButton(
-              onPressed: () => Navigator.pop(dialogContext, true),
-              child: Text(dialogL10n.watchAd),
+            FilledButton.icon(
+              onPressed: () => Navigator.pop(dialog, true),
+              icon: const Icon(Icons.ondemand_video_rounded),
+              label: Text(l.watchAd),
             ),
           ],
-        );
-      },
-    );
-    if (watch != true || !mounted) return;
-    final ads = ref.read(adServiceProvider);
-    await ads.loadRewarded();
-    final rewarded = await ads.showRewarded();
-    if (!rewarded || !mounted) {
-      _showToast(l10n.adFailed);
-      return;
+        ),
+      );
+      if (!mounted || watch != true) return;
+      final earned = await ads.showRewarded();
+      if (!mounted) return;
+      if (!earned) {
+        _showToast(l.adFailed);
+        return;
+      }
+      if (hint) {
+        await rewards.grantFreeHintTokens(1);
+      } else {
+        ref.read(gameControllerProvider.notifier).grantFreeUndo();
+      }
+      if (mounted) _showToast(hint ? l.freeHintEarned : l.freeUndoEarned);
+    } finally {
+      if (mounted &&
+          playing &&
+          !_isPaused &&
+          ref.read(gameControllerProvider).status == GameStatus.playing) {
+        clock.resume();
+      }
     }
-    if (kind == _AssistKind.hint) {
-      await _rewards?.grantFreeHintTokens(1);
-      _showToast(l10n.freeHintEarned);
+  }
+
+  Future<void> _doubleReward() async {
+    final result = await ref
+        .read(rewardControllerProvider.notifier)
+        .doubleReward();
+    if (!mounted) return;
+    if (result == null) {
+      _showToast(context.l10n.adFailed);
     } else {
-      ref.read(gameControllerProvider.notifier).grantFreeUndo();
-      _showToast(l10n.freeUndoEarned);
+      setState(() => _levelResult = result);
     }
-    if (mounted) setState(() {});
+  }
+
+  Future<void> _continueAfterWin({required bool next}) async {
+    final result = _levelResult;
+    if (result == null) return;
+    final easy =
+        ref.read(tempoControllerProvider).difficulty == GameDifficulty.easy;
+    final show = next
+        ? GameEconomy.shouldShowNextLevelInterstitial(
+            level: result.level,
+            easyMode: easy,
+          )
+        : GameEconomy.shouldShowExitInterstitial(
+            level: result.level,
+            easyMode: easy,
+          );
+    if (show && !result.reward.isDoubled) {
+      await ref.read(adServiceProvider).showInterstitial();
+      if (!mounted) return;
+    }
+    if (next) {
+      _nextLevel(result.level);
+    } else {
+      _leaveForLevels();
+    }
   }
 
   void _showToast(String message) {
@@ -860,40 +740,20 @@ class _GameScreenState extends ConsumerState<GameScreen>
       _showToast(
         context.l10n.failureCredit(deducted, GameEconomy.coinDebtFloor),
       );
-    } else if (rewards.isAtCoinDebtFloor) {
-      _showToast(context.l10n.debtLimitToast(GameEconomy.coinDebtFloor));
     }
   }
 
-  Future<void> _skipLevelWithAd() async {
+  Future<void> _skipLevel() async {
     final l10n = context.l10n;
     final progress = ref.read(progressRepositoryProvider);
     final level = ref.read(gameControllerProvider).currentLevel;
     final maxLevel = CampaignLevels.all.length;
-    if (!GameEconomy.canOfferLevelSkip(
-      level: level,
-      maxLevel: maxLevel,
-      failureCount: progress.failureCountFor(level),
-      alreadySkipped: progress.hasUsedLevelSkip(level),
-    )) {
-      return;
-    }
-
-    final ads = ref.read(adServiceProvider);
-    await ads.loadRewarded();
-    final rewarded = await ads.showRewarded();
-    if (!rewarded || !mounted) {
-      _showToast(l10n.adFailed);
-      return;
-    }
-
     final next = await progress.unlockNextLevelBySkip(
       level,
       maxLevel: maxLevel,
     );
     if (!mounted) return;
     if (next == null) {
-      _showToast(l10n.adFailed);
       return;
     }
 
@@ -903,11 +763,20 @@ class _GameScreenState extends ConsumerState<GameScreen>
   }
 
   Future<void> _restartLevel() async {
+    final game = ref.read(gameControllerProvider);
+    final deadEnd = ref.read(gameControllerProvider.notifier).canRecover;
     final rewards = _rewards;
-    if (rewards != null && rewards.isAtCoinDebtFloor) {
-      final ok = await _offerRewardedRetry();
-      if (!ok || !mounted) return;
-    } else if (rewards != null) {
+    // A dead end can still be undone. Count it only when the player retries.
+    if (deadEnd) {
+      await ref
+          .read(progressRepositoryProvider)
+          .recordLevelFailure(game.currentLevel);
+      if (!mounted) return;
+    }
+    if (game.currentLevel != 1 &&
+        rewards != null &&
+        !rewards.isAtCoinDebtFloor &&
+        (deadEnd || game.status == GameStatus.playing)) {
       final deducted = await rewards.applyFailurePenalty();
       if (!mounted) return;
       setState(() {});
@@ -915,77 +784,20 @@ class _GameScreenState extends ConsumerState<GameScreen>
         _showToast(context.l10n.restartCredit(deducted));
       }
     }
+    if (!mounted) return;
     final level = ref.read(gameControllerProvider).currentLevel;
     _attempt++;
     _startLevel(level);
   }
 
-  Future<bool> _offerRewardedRetry() async {
-    final l10n = context.l10n;
-    final watch = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) {
-        final dialogL10n = dialogContext.l10n;
-        return AlertDialog(
-          backgroundColor: const Color(0xFF101A2E),
-          title: Text(dialogL10n.debtLimitTitle(GameEconomy.coinDebtFloor)),
-          content: Text(
-            dialogL10n.debtLimitBody,
-            softWrap: true,
-            style: const TextStyle(color: AppColors.textMuted),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: Text(dialogL10n.cancel),
-            ),
-            FilledButton.icon(
-              onPressed: () => Navigator.pop(dialogContext, true),
-              icon: const Icon(Icons.ondemand_video_rounded),
-              label: Text(dialogL10n.watchAd),
-            ),
-          ],
-        );
-      },
-    );
-    if (watch != true || !mounted) return false;
-    final ads = ref.read(adServiceProvider);
-    await ads.loadRewarded();
-    final rewarded = await ads.showRewarded();
-    if (!rewarded || !mounted) {
-      _showToast(l10n.adFailed);
-      return false;
-    }
-    return true;
-  }
-
-  Future<void> _nextLevel(int currentLevel) async {
-    if (GameEconomy.shouldShowNextLevelInterstitial(
-      level: currentLevel,
-      easyMode: _difficulty == GameDifficulty.easy,
-    )) {
-      final ads = ref.read(adServiceProvider);
-      await ads.loadInterstitial();
-      await ads.showInterstitial();
-      if (!mounted) return;
-    }
+  void _nextLevel(int currentLevel) {
     if (currentLevel >= CampaignLevels.all.length) {
-      Navigator.of(context).pop();
+      _leaveForLevels();
       return;
     }
     final next = currentLevel + 1;
     _startLevel(next, resetAttempt: true);
     unawaited(_presentMechanicIntrosIfNeeded(next));
-  }
-
-  Future<int?> _doubleReward() async {
-    final total = await ref
-        .read(rewardControllerProvider.notifier)
-        .doubleReward();
-    if (mounted) {
-      setState(() => _levelResult = ref.read(rewardControllerProvider));
-    }
-    return total;
   }
 
   Future<void> _openSettings() async {
@@ -1008,11 +820,12 @@ class _GameScreenState extends ConsumerState<GameScreen>
             .read(tempoControllerProvider.notifier)
             .start(
               game.parMoves,
+              practice: game.currentLevel == 1,
               boss: CampaignLevels.byNumber(game.currentLevel).isBoss,
             );
       }
       ref.read(tempoControllerProvider.notifier).pause();
-      if (!_isPaused) setState(() => _isPaused = true);
+      setState(() => _isPaused = true);
     }
   }
 
@@ -1047,7 +860,12 @@ class _GameScreenState extends ConsumerState<GameScreen>
         ? progress as RewardProgressRepository
         : null;
     final storedCoins = rewardProgress?.coins ?? 0;
+    final controller = ref.read(gameControllerProvider.notifier);
+    final deadEnd = controller.canRecover;
+    final undoFree = game.currentLevel == 1 || game.freeUndosRemaining > 0;
     final definition = CampaignLevels.byNumber(game.currentLevel);
+    final teaching = _teaching && game.currentLevel == 1;
+    final target = guideTarget(game, teaching: teaching);
     final completedTubes = game.tubes.where((tube) => tube.isCompleted).length;
     final frozenTubeIds =
         definition.frozenTubeId != null &&
@@ -1080,11 +898,19 @@ class _GameScreenState extends ConsumerState<GameScreen>
     ref.listen<GameState>(gameControllerProvider, (previous, next) {
       if (next.status == GameStatus.failed &&
           previous?.status != GameStatus.failed) {
-        unawaited(_onLevelFailed());
+        ref.read(tempoControllerProvider.notifier).pause();
+        if (!controller.canRecover) {
+          unawaited(_onLevelFailed());
+        }
+      } else if (previous?.status == GameStatus.failed &&
+          next.status == GameStatus.playing &&
+          !_isPaused) {
+        ref.read(tempoControllerProvider.notifier).resume();
       }
     });
 
     return PopScope(
+      canPop: !_busy,
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) _stopForExit();
       },
@@ -1095,32 +921,17 @@ class _GameScreenState extends ConsumerState<GameScreen>
               Padding(
                 padding: const EdgeInsets.fromLTRB(6, 4, 6, 6),
                 child: Container(
-                  decoration: BoxDecoration(
-                    gradient: const RadialGradient(
-                      center: Alignment(0, -.22),
-                      radius: .92,
-                      colors: [Color(0x7011244A), Color(0xA8050B1B)],
-                    ),
-                    image: DecorationImage(
-                      image: AssetImage(
-                        game.currentLevel == CampaignLevels.all.length
-                            ? 'assets/images/final_reactor_boss.png'
-                            : 'assets/images/premium_cosmic_background.png',
-                      ),
-                      fit: BoxFit.cover,
-                      opacity: game.currentLevel == CampaignLevels.all.length
-                          ? .26
-                          : .34,
-                    ),
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(
-                      color: const Color(0xCC66728A),
-                      width: 1.1,
-                    ),
-                    boxShadow: const [
-                      BoxShadow(color: Color(0x66000000), blurRadius: 22),
-                    ],
-                  ),
+                  decoration: game.currentLevel == CampaignLevels.count
+                      ? const BoxDecoration(
+                          image: DecorationImage(
+                            image: AssetImage(
+                              'assets/images/final_reactor_boss.png',
+                            ),
+                            fit: BoxFit.cover,
+                            opacity: .25,
+                          ),
+                        )
+                      : null,
                   child: Column(
                     children: [
                       _GameHeader(
@@ -1134,6 +945,12 @@ class _GameScreenState extends ConsumerState<GameScreen>
                         paused: _isPaused,
                         onPause: _togglePause,
                       ),
+                      if (teaching)
+                        GuideMessage(
+                          game: game,
+                          target: target,
+                          onClose: () => setState(() => _teaching = false),
+                        ),
                       if (definition.hiddenTubeId != null ||
                           definition.frozenTubeId != null ||
                           definition.lockedTubeId != null ||
@@ -1176,6 +993,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
                                       ),
                                       child: TubeBoard(
                                         gameState: game,
+                                        guideId: enabled ? target : null,
                                         animation: _pourController,
                                         shakeAnimation: _shakeController,
                                         celebrationAnimation:
@@ -1216,19 +1034,25 @@ class _GameScreenState extends ConsumerState<GameScreen>
                       Padding(
                         padding: const EdgeInsets.fromLTRB(5, 2, 5, 7),
                         child: GameControls(
-                          enabled: enabled,
+                          enabled: enabled && !_busy,
+                          restartFree:
+                              game.currentLevel == 1 ||
+                              (rewardProgress?.isAtCoinDebtFloor ?? false),
                           canUndo: game.history.isNotEmpty,
                           canAddTube: !game.extraTubeUsed,
                           hintEnabled:
                               game.hintUses < GameEconomy.maxHintsPerLevel,
-                          undoFree: game.freeUndosRemaining > 0,
-                          hintFree: (rewardProgress?.freeHintTokens ?? 0) > 0,
+                          undoFree: undoFree,
+                          hintFree:
+                              game.currentLevel == 1 ||
+                              (rewardProgress?.freeHintTokens ?? 0) > 0,
                           undoCostCoins: GameEconomy.undoCoinCost,
                           hintCostCoins: GameEconomy.hintCoinCost,
                           addTubeCount: game.extraTubeUsed ? 0 : 1,
-                          onUndo: () => unawaited(_undo()),
-                          onRestart: () => unawaited(_restartLevel()),
-                          onHint: () => unawaited(_useHint()),
+                          onUndo: () => unawaited(_runControl(_undo)),
+                          onRestart: () =>
+                              unawaited(_runControl(_restartLevel)),
+                          onHint: () => unawaited(_runControl(_useHint)),
                           onAddTube: ref
                               .read(gameControllerProvider.notifier)
                               .addExtraTube,
@@ -1274,35 +1098,56 @@ class _GameScreenState extends ConsumerState<GameScreen>
                 ),
               ),
               if (game.status == GameStatus.completed && _levelResult != null)
-                LevelCompleteOverlay(
-                  level: game.currentLevel,
-                  moves: game.moveCount,
-                  parMoves: game.parMoves,
-                  result: _levelResult,
-                  onDoubleReward: _doubleReward,
-                  onNext: () => unawaited(_nextLevel(game.currentLevel)),
-                  onLevels: () => Navigator.of(context).pop(),
+                ValueListenableBuilder(
+                  valueListenable: ref.watch(adServiceProvider).rewardedReady,
+                  builder: (context, ready, _) => LevelCompleteOverlay(
+                    level: game.currentLevel,
+                    moves: game.moveCount,
+                    parMoves: game.parMoves,
+                    result: _levelResult,
+                    onDoubleReward: ready && rewardProgress != null
+                        ? () => unawaited(_runControl(_doubleReward))
+                        : null,
+                    onNext: () => unawaited(
+                      _runControl(() => _continueAfterWin(next: true)),
+                    ),
+                    onLevels: () => unawaited(
+                      _runControl(() => _continueAfterWin(next: false)),
+                    ),
+                  ),
                 ),
               if (game.status == GameStatus.failed)
-                _TimeUpOverlay(
-                  onRetry: () => unawaited(_restartLevel()),
-                  onSkipWithAd:
+                _FailureOverlay(
+                  onRetry: () => unawaited(_runControl(_restartLevel)),
+                  retryCost: deadEnd && game.currentLevel != 1
+                      ? (storedCoins - GameEconomy.coinDebtFloor).clamp(
+                          0,
+                          GameEconomy.failurePenaltyCoins,
+                        )
+                      : 0,
+                  onUndo: deadEnd && game.history.isNotEmpty
+                      ? () => unawaited(_runControl(_undo))
+                      : null,
+                  undoCost: undoFree ? 0 : GameEconomy.undoCoinCost,
+                  onAddTube: controller.canUseExtraTubeAtDeadEnd
+                      ? () {
+                          if (!_busy) controller.addExtraTube();
+                        }
+                      : null,
+                  onSkip:
                       GameEconomy.canOfferLevelSkip(
                         level: game.currentLevel,
                         maxLevel: CampaignLevels.all.length,
-                        failureCount: progress.failureCountFor(
-                          game.currentLevel,
-                        ),
+                        failureCount:
+                            progress.failureCountFor(game.currentLevel) +
+                            (deadEnd ? 1 : 0),
                         alreadySkipped: progress.hasUsedLevelSkip(
                           game.currentLevel,
                         ),
                       )
-                      ? () => unawaited(_skipLevelWithAd())
+                      ? () => unawaited(_runControl(_skipLevel))
                       : null,
-                  reason: ref
-                      .read(gameControllerProvider.notifier)
-                      .failureReason,
-                  atDebtFloor: rewardProgress?.isAtCoinDebtFloor ?? false,
+                  reason: controller.failureReason,
                 ),
               if (_isPaused &&
                   !_showingMechanicIntro &&
@@ -1374,7 +1219,7 @@ class _GameHeader extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 16,
+                          fontSize: 20,
                           height: 1.15,
                           fontWeight: FontWeight.w900,
                           letterSpacing: -.2,
@@ -1510,102 +1355,106 @@ class _MechanicStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return SizedBox(
-      height: 42,
-      child: ListView(
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
+      child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(14, 2, 14, 5),
-        children: [
-          if (definition.isBoss)
-            _MechanicChip(
-              icon: Icons.local_fire_department_rounded,
-              label: l10n.bossMovesLeft(
-                ((definition.moveLimit ?? moves) - moves).clamp(0, 99),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (definition.isBoss)
+              _MechanicChip(
+                icon: Icons.local_fire_department_rounded,
+                label: l10n.bossMovesLeft(
+                  ((definition.moveLimit ?? moves) - moves).clamp(0, 99),
+                ),
+                color: AppColors.coral,
+                onTap: () => onMechanicTap(MechanicKind.boss),
               ),
-              color: AppColors.coral,
-              onTap: () => onMechanicTap(MechanicKind.boss),
-            ),
-          if (definition.hiddenTubeId != null)
-            _MechanicChip(
-              icon: Icons.visibility_off_rounded,
-              label: l10n.hiddenLiquid,
-              color: AppColors.violet,
-              onTap: () => onMechanicTap(MechanicKind.hidden),
-            ),
-          if (definition.frozenTubeId != null)
-            _MechanicChip(
-              icon: frozenActive
-                  ? Icons.ac_unit_rounded
-                  : Icons.water_drop_rounded,
-              label: frozenActive ? l10n.frozenTube : l10n.iceCleared,
-              color: AppColors.cyan,
-              onTap: () => onMechanicTap(MechanicKind.frozen),
-            ),
-          if (definition.lockedTubeId != null)
-            _MechanicChip(
-              icon: lockedActive ? Icons.lock_rounded : Icons.lock_open_rounded,
-              label: lockedActive ? l10n.lockedTube : l10n.lockOpened,
-              color: const Color(0xFFFFC34A),
-              onTap: () => onMechanicTap(MechanicKind.locked),
-            ),
-          if (definition.heatedTubeId != null)
-            _MechanicChip(
-              icon: Icons.local_fire_department_rounded,
-              label: definition.showHeatGuide
-                  ? l10n.heatBurn(heatUnitsRemaining)
-                  : l10n.heatTube(heatUnitsRemaining),
-              color: const Color(0xFFFF7A1A),
-              onTap: () => onMechanicTap(MechanicKind.heated),
-            ),
-          if (definition.portalTubeA != null)
-            _MechanicChip(
-              icon: Icons.sync_alt_rounded,
-              label: l10n.portalPair,
-              color: AppColors.cyan,
-              onTap: () => onMechanicTap(MechanicKind.portal),
-            ),
-          if (definition.valveTubeId != null)
-            _MechanicChip(
-              icon: Icons.arrow_downward_rounded,
-              label: l10n.oneWayValve,
-              color: const Color(0xFFFFC34A),
-              onTap: () => onMechanicTap(MechanicKind.valve),
-            ),
-          if (definition.bombTubeId != null)
-            _MechanicChip(
-              icon: Icons.timer_rounded,
-              label: l10n.bombCountdown(bombRemaining ?? 0),
-              color: AppColors.coral,
-              onTap: () => onMechanicTap(MechanicKind.bomb),
-            ),
-          if (definition.movingEveryMoves > 0)
-            _MechanicChip(
-              icon: Icons.swap_horiz_rounded,
-              label: l10n.movingEvery(definition.movingEveryMoves),
-              color: AppColors.violet,
-              onTap: () => onMechanicTap(MechanicKind.moving),
-            ),
-          if (definition.hasNarrowTube)
-            _MechanicChip(
-              icon: Icons.compress_rounded,
-              label: l10n.narrowTubeCap2,
-              color: const Color(0xFFFF8A5B),
-              onTap: () => onMechanicTap(MechanicKind.narrow),
-            ),
-          if (definition.mixRecipes.isNotEmpty && !definition.showMixGuide)
-            _MechanicChip(
-              icon: Icons.science_rounded,
-              label: l10n.hiddenMix,
-              color: AppColors.mint,
-              onTap: () => onMechanicTap(MechanicKind.mix),
-            ),
-          if (definition.showMixGuide)
-            for (final recipe in definition.mixRecipes)
-              _RecipeEquation(
-                recipe: recipe,
+            if (definition.bombTubeId != null)
+              _MechanicChip(
+                icon: Icons.timer_rounded,
+                label: l10n.bombCountdown(bombRemaining ?? 0),
+                color: AppColors.coral,
+                onTap: () => onMechanicTap(MechanicKind.bomb),
+              ),
+            if (definition.hiddenTubeId != null)
+              _MechanicChip(
+                icon: Icons.visibility_off_rounded,
+                label: l10n.hiddenLiquid,
+                color: const Color(0xFFC59CFF),
+                onTap: () => onMechanicTap(MechanicKind.hidden),
+              ),
+            if (definition.frozenTubeId != null)
+              _MechanicChip(
+                icon: frozenActive
+                    ? Icons.ac_unit_rounded
+                    : Icons.water_drop_rounded,
+                label: frozenActive ? l10n.frozenTube : l10n.iceCleared,
+                color: AppColors.cyan,
+                onTap: () => onMechanicTap(MechanicKind.frozen),
+              ),
+            if (definition.lockedTubeId != null)
+              _MechanicChip(
+                icon: lockedActive
+                    ? Icons.lock_rounded
+                    : Icons.lock_open_rounded,
+                label: lockedActive ? l10n.lockedTube : l10n.lockOpened,
+                color: const Color(0xFFFFC34A),
+                onTap: () => onMechanicTap(MechanicKind.locked),
+              ),
+            if (definition.heatedTubeId != null)
+              _MechanicChip(
+                icon: Icons.local_fire_department_rounded,
+                label: definition.showHeatGuide
+                    ? l10n.heatBurn(heatUnitsRemaining)
+                    : l10n.heatTube(heatUnitsRemaining),
+                color: const Color(0xFFFF7A1A),
+                onTap: () => onMechanicTap(MechanicKind.heated),
+              ),
+            if (definition.portalTubeA != null)
+              _MechanicChip(
+                icon: Icons.sync_alt_rounded,
+                label: l10n.portalPair,
+                color: AppColors.cyan,
+                onTap: () => onMechanicTap(MechanicKind.portal),
+              ),
+            if (definition.valveTubeId != null)
+              _MechanicChip(
+                icon: Icons.arrow_downward_rounded,
+                label: l10n.oneWayValve,
+                color: const Color(0xFFFFC34A),
+                onTap: () => onMechanicTap(MechanicKind.valve),
+              ),
+            if (definition.movingEveryMoves > 0)
+              _MechanicChip(
+                icon: Icons.swap_horiz_rounded,
+                label: l10n.movingEvery(definition.movingEveryMoves),
+                color: AppColors.violet,
+                onTap: () => onMechanicTap(MechanicKind.moving),
+              ),
+            if (definition.hasNarrowTube)
+              _MechanicChip(
+                icon: Icons.compress_rounded,
+                label: l10n.narrowTubeCap2,
+                color: const Color(0xFFFF8A5B),
+                onTap: () => onMechanicTap(MechanicKind.narrow),
+              ),
+            if (definition.mixRecipes.isNotEmpty && !definition.showMixGuide)
+              _MechanicChip(
+                icon: Icons.science_rounded,
+                label: l10n.hiddenMix,
+                color: AppColors.mint,
                 onTap: () => onMechanicTap(MechanicKind.mix),
               ),
-        ],
+            if (definition.showMixGuide)
+              for (final recipe in definition.mixRecipes)
+                _RecipeEquation(
+                  recipe: recipe,
+                  onTap: () => onMechanicTap(MechanicKind.mix),
+                ),
+          ],
+        ),
       ),
     );
   }
@@ -1626,14 +1475,14 @@ class _MechanicChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(right: 6),
+    padding: const EdgeInsetsDirectional.only(end: 4),
     child: Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
         child: Ink(
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 8),
           decoration: BoxDecoration(
             color: color.withValues(alpha: .12),
             borderRadius: BorderRadius.circular(12),
@@ -1643,6 +1492,7 @@ class _MechanicChip extends StatelessWidget {
             ],
           ),
           child: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
               Icon(icon, color: color, size: 14),
               const SizedBox(width: 4),
@@ -1651,8 +1501,8 @@ class _MechanicChip extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: color,
-                  fontSize: 9,
+                  color: Color.lerp(color, Colors.white, .45),
+                  fontSize: 11,
                   fontWeight: FontWeight.w900,
                   letterSpacing: .35,
                 ),
@@ -1673,29 +1523,30 @@ class _RecipeEquation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(right: 6),
+    padding: const EdgeInsetsDirectional.only(end: 4),
     child: Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
         child: Ink(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 6),
           decoration: BoxDecoration(
             color: const Color(0x66102038),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: AppColors.mint.withValues(alpha: .55)),
           ),
           child: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
               _ColorDot(color: recipe.first.color),
               const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 3),
+                padding: EdgeInsets.symmetric(horizontal: 2),
                 child: Text('+', style: TextStyle(fontWeight: FontWeight.w900)),
               ),
               _ColorDot(color: recipe.second.color),
               const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 3),
+                padding: EdgeInsets.symmetric(horizontal: 2),
                 child: Text('=', style: TextStyle(fontWeight: FontWeight.w900)),
               ),
               _ColorDot(color: recipe.result.color, glow: true),
@@ -1794,7 +1645,7 @@ class _PauseOverlay extends StatelessWidget {
       child: ColoredBox(
         color: const Color(0xD1050918),
         child: Center(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 380),
@@ -1803,25 +1654,12 @@ class _PauseOverlay extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(
-                      width: 74,
-                      height: 74,
-                      decoration: const BoxDecoration(
-                        color: Color(0x3322D3EE),
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(color: Color(0x8822D3EE), blurRadius: 26),
-                        ],
-                      ),
-                      child: IconButton(
-                        tooltip: l10n.resumeTooltip,
-                        onPressed: onResume,
-                        icon: const Icon(
-                          Icons.play_arrow_rounded,
-                          color: AppColors.cyan,
-                          size: 48,
-                        ),
-                      ),
+                    Image.asset(
+                      'assets/images/drop.png',
+                      width: 94,
+                      height: 94,
+                      cacheWidth: 280,
+                      excludeFromSemantics: true,
                     ),
                     const SizedBox(height: 13),
                     Text(
@@ -1849,6 +1687,14 @@ class _PauseOverlay extends StatelessWidget {
                       width: double.infinity,
                       height: 48,
                       child: FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: const Color(0xFF50E4CA),
+                          foregroundColor: const Color(0xFF092E4C),
+                          textStyle: const TextStyle(
+                            fontWeight: FontWeight.w900,
+                            fontSize: 17,
+                          ),
+                        ),
                         onPressed: onResume,
                         icon: const Icon(Icons.play_arrow_rounded),
                         label: FittedBox(
@@ -1936,26 +1782,35 @@ class _PauseMenuButton extends StatelessWidget {
   );
 }
 
-class _TimeUpOverlay extends StatelessWidget {
-  const _TimeUpOverlay({
+class _FailureOverlay extends StatelessWidget {
+  const _FailureOverlay({
     required this.onRetry,
     required this.reason,
-    this.onSkipWithAd,
-    this.atDebtFloor = false,
+    required this.retryCost,
+    required this.undoCost,
+    this.onUndo,
+    this.onAddTube,
+    this.onSkip,
   });
 
   final VoidCallback onRetry;
-  final VoidCallback? onSkipWithAd;
+  final int retryCost;
+  final int undoCost;
+  final VoidCallback? onUndo;
+  final VoidCallback? onAddTube;
+  final VoidCallback? onSkip;
   final GameFailureReason? reason;
-  final bool atDebtFloor;
 
   String _title(AppLocalizations l10n) => switch (reason) {
     GameFailureReason.time => l10n.timeUp,
     GameFailureReason.bomb => l10n.bombExploded,
+    GameFailureReason.noMoves => l10n.noMovesLeft,
+    GameFailureReason.unsolvable => l10n.noSolutionLeft,
     _ => l10n.moveLimitReached,
   };
 
   String _description(AppLocalizations l10n) {
+    if (reason?.isDeadEnd ?? false) return l10n.deadEndHint;
     final penalty = l10n.failurePenaltyLine(
       GameEconomy.failurePenaltyCoins,
       GameEconomy.coinDebtFloor,
@@ -1965,27 +1820,41 @@ class _TimeUpOverlay extends StatelessWidget {
       GameFailureReason.bomb => l10n.bombFailHint,
       _ => l10n.bossFailHint,
     };
-    if (atDebtFloor) {
-      return '$penalty\n${l10n.debtLimitRetryHint}\n$body';
-    }
     return '$penalty\n$body';
   }
 
   IconData get _icon => switch (reason) {
     GameFailureReason.time => Icons.timer_off_rounded,
     GameFailureReason.bomb => Icons.warning_amber_rounded,
+    GameFailureReason.noMoves ||
+    GameFailureReason.unsolvable => Icons.block_rounded,
     _ => Icons.flag_rounded,
   };
+
+  Widget _actionLabel(String label, int cost) => FittedBox(
+    fit: BoxFit.scaleDown,
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(label),
+        if (cost > 0) ...[
+          const SizedBox(width: 10),
+          const Icon(Icons.monetization_on_rounded, size: 17),
+          Text(' −$cost'),
+        ],
+      ],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final showSkip = onSkipWithAd != null;
+    final showSkip = onSkip != null;
     return Positioned.fill(
       child: ColoredBox(
         color: const Color(0xC9040814),
         child: Center(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(26),
             child: GlassPanel(
               padding: const EdgeInsets.all(24),
@@ -2007,8 +1876,7 @@ class _TimeUpOverlay extends StatelessWidget {
                   const SizedBox(height: 15),
                   Text(
                     _title(l10n),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
                     style: const TextStyle(
                       color: AppColors.coral,
                       fontSize: 24,
@@ -2026,37 +1894,35 @@ class _TimeUpOverlay extends StatelessWidget {
                       height: 1.35,
                     ),
                   ),
-                  if (showSkip) ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      l10n.skipLevelOfferBody,
-                      textAlign: TextAlign.center,
-                      softWrap: true,
-                      style: const TextStyle(
-                        color: AppColors.text,
-                        fontWeight: FontWeight.w700,
-                        height: 1.35,
+                  const SizedBox(height: 18),
+                  if (onUndo != null) ...[
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: onUndo,
+                        icon: const Icon(Icons.undo_rounded),
+                        label: _actionLabel(l10n.undo, undoCost),
                       ),
                     ),
+                    const SizedBox(height: 10),
                   ],
-                  const SizedBox(height: 18),
+                  if (onAddTube != null) ...[
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: onAddTube,
+                        icon: const Icon(Icons.add_circle_outline_rounded),
+                        label: _actionLabel(l10n.addTube, 0),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                  ],
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton.icon(
                       onPressed: onRetry,
-                      icon: Icon(
-                        atDebtFloor
-                            ? Icons.ondemand_video_rounded
-                            : Icons.refresh_rounded,
-                      ),
-                      label: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          atDebtFloor ? l10n.retryWithAd : l10n.retryAgain,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
+                      icon: const Icon(Icons.refresh_rounded),
+                      label: _actionLabel(l10n.retryAgain, retryCost),
                     ),
                   ),
                   if (showSkip) ...[
@@ -2064,7 +1930,7 @@ class _TimeUpOverlay extends StatelessWidget {
                     SizedBox(
                       width: double.infinity,
                       child: OutlinedButton.icon(
-                        onPressed: onSkipWithAd,
+                        onPressed: onSkip,
                         icon: const Icon(Icons.skip_next_rounded),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: const Color(0xFFFFC34A),
@@ -2074,7 +1940,7 @@ class _TimeUpOverlay extends StatelessWidget {
                         label: FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(
-                            l10n.skipLevelCta,
+                            l10n.continueNext,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(fontWeight: FontWeight.w900),

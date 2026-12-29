@@ -18,28 +18,41 @@
 
 workflows:
   ios-release:
-    name: iOS Release (TestFlight)
+    name: iOS App Store Connect upload
     max_build_duration: 90
     instance_type: mac_mini_m2
+
+    triggering:
+      events: [tag]
+      tag_patterns:
+        - pattern: 'ios-build-*'
+          include: true
 
     integrations:
       app_store_connect: Codemagic
 
     environment:
       flutter: 3.41.6
-      xcode: latest
+      xcode: "26.3"
       cocoapods: default
       groups:
         - ios_credentials
       vars:
         BUNDLE_ID: com.taslaktech.games.liquidsort
-        APP_STORE_APPLE_ID: 6797199854
+        APP_STORE_APPLE_ID: "6797199854"
 
     scripts:
-      - name: Set up keychain
+      - name: Verify signing configuration and choose the next build number
         script: |
           #!/bin/sh
-          set -e
+          set -eu
+          : "${CERTIFICATE_PRIVATE_KEY:?Missing CERTIFICATE_PRIVATE_KEY in ios_credentials}"
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID")
+          case "$LATEST" in
+            ''|*[!0-9]*) echo "Could not read the latest Apple build number"; exit 1 ;;
+          esac
+          if [ "$LATEST" -lt 4 ]; then LATEST=4; fi
+          echo "IOS_BUILD_NUMBER=$((LATEST + 1))" >> "$CM_ENV"
           keychain initialize
       - name: Fetch or create App Store signing files
         script: |
@@ -47,7 +60,8 @@ workflows:
           set -e
           app-store-connect fetch-signing-files "$BUNDLE_ID" \
             --type IOS_APP_STORE \
-            --create
+            --create \
+            --certificate-key="@env:CERTIFICATE_PRIVATE_KEY"
       - name: Add certificates to keychain
         script: |
           #!/bin/sh
@@ -69,27 +83,26 @@ workflows:
           #!/bin/sh
           set -e
           cd "$CM_BUILD_DIR/ios"
-          pod install
+          pod install --repo-update
       - name: Static analysis
         script: |
           #!/bin/sh
           set -e
           cd "$CM_BUILD_DIR"
-          flutter analyze --fatal-infos
+          flutter analyze --no-pub --fatal-infos
       - name: Unit tests
         script: |
           #!/bin/sh
           set -e
           cd "$CM_BUILD_DIR"
-          flutter test
-        ignore_failure: true
+          flutter test --no-pub
       - name: Flutter build IPA
         script: |
           #!/bin/sh
           set -e
           cd "$CM_BUILD_DIR"
           flutter build ipa --release \
-            --build-number="$PROJECT_BUILD_NUMBER" \
+            --build-number="$IOS_BUILD_NUMBER" \
             --export-options-plist=/Users/builder/export_options.plist
 
     artifacts:
@@ -99,4 +112,29 @@ workflows:
     publishing:
       app_store_connect:
         auth: integration
-        submit_to_testflight: true
+        submit_to_testflight: false
+        submit_to_app_store: false
+
+  ios-store-draft:
+    name: Fill existing iOS 1.0 draft (en-CA)
+    instance_type: mac_mini_m2
+    max_build_duration: 35
+    triggering:
+      events: [tag]
+      tag_patterns:
+        - pattern: 'ios-draft-1.0-*'
+          include: true
+    integrations:
+      app_store_connect: Codemagic
+    scripts:
+      - name: Verify Apple draft and upload metadata and screenshots
+        script: |
+          #!/bin/sh
+          set -eu
+          : "${APP_STORE_CONNECT_KEY_IDENTIFIER:?Missing Apple integration key ID}"
+          : "${APP_STORE_CONNECT_ISSUER_ID:?Missing Apple integration issuer ID}"
+          : "${APP_STORE_CONNECT_PRIVATE_KEY:?Missing Apple integration key}"
+          python3 -m venv "$CM_BUILD_DIR/build-draft-env"
+          . "$CM_BUILD_DIR/build-draft-env/bin/activate"
+          python -m pip install --quiet 'PyJWT[crypto]==2.15.1' 'requests==2.34.2'
+          python -u release/ios/store_draft.py

@@ -1,0 +1,7 @@
+Liquid Sort Puzzle is a single-player puzzle game. No account or network connection is required to play. There are no in-app purchases. Coins have no cash value.
+
+When online, Google AdMob may show interstitials between levels. When available, optional rewarded ads let players double their level coins or earn one hint or undo when short of coins. To try a rewarded ad, finish a level and select Watch ad on the results screen. Players can always continue without watching a rewarded ad.
+
+Tap Play to enter the first puzzle. Follow the hand to select a tube, then tap an empty tube or the matching top color. The first level is untimed. Close the guide with the X and use Hint to restore it. Level 4 introduces hidden layers. Tap a rule above the board to revisit its explanation.
+
+Settings contains language, sound, haptics, reduced motion and color patterns. Open Settings > Privacy Policy for the offline notice and full policy link. Settings > Report an ad opens a draft email. Ad privacy options appear when required by Google UMP. The information button opens the studio and product credits. Progress and preferences are stored on the device.

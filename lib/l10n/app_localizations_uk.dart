@@ -254,8 +254,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get difficultyHard => 'Складний';
 
   @override
-  String get difficultyEasyDesc =>
-      'Без часового тиску • менше монет • більше міжсторінкової реклами';
+  String get difficultyEasyDesc => 'Без часового тиску • менше монет';
 
   @override
   String get difficultyNormalDesc => 'Помірний таймер, легкий тиск';
@@ -903,6 +902,16 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String get noMovesLeft => 'Немає ходів';
+
+  @override
+  String get noSolutionLeft => 'Немає розв’язку';
+
+  @override
+  String get deadEndHint =>
+      'З цієї позиції рівень не пройти. Скасуй останній хід або спробуй ще раз.';
+
+  @override
   String get noHintAvailable => 'Зараз немає корисної підказки.';
 
   @override
@@ -1150,4 +1159,68 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get developerModeDisable => 'Вимкнути режим розробника';
+
+  @override
+  String get privacyPolicy => 'Політика конфіденційності';
+
+  @override
+  String get aboutUs => 'Про нас';
+
+  @override
+  String get aboutStudio =>
+      'Ми створюємо мобільні ігри та застосунки для спілкування в Канаді.';
+
+  @override
+  String get otherProducts => 'Інші наші продукти';
+
+  @override
+  String get esimstepDescription => 'Інтернет і дзвінки в подорожах';
+
+  @override
+  String get vonuqDescription => 'Мобільний домофон';
+
+  @override
+  String get icbcDescription =>
+      'Підготовка до іспиту з водіння у Британській Колумбії';
+
+  @override
+  String get sendFastMailDescription => 'Автоматизація email-маркетингу';
+
+  @override
+  String get guidePick => 'Торкнися колби, щоб вибрати верхній колір.';
+
+  @override
+  String get guideEmpty => 'Торкнися порожньої колби.';
+
+  @override
+  String get guideMatch => 'Перелий на такий самий колір.';
+
+  @override
+  String get guideGoal => 'Наповни кожну колбу одним кольором.';
+
+  @override
+  String get hexaDescription => 'Шестикутна головоломка';
+
+  @override
+  String get galaxy => 'Галактика';
+
+  @override
+  String get ocean => 'Океан';
+
+  @override
+  String get sunset => 'Захід сонця';
+
+  @override
+  String get reportAd => 'Поскаржитися на рекламу';
+
+  @override
+  String get adPrivacyOptions => 'Конфіденційність реклами';
+
+  @override
+  String get adPrivacyBody =>
+      'Прогрес і налаштування зберігаються на пристрої. Google AdMob може обробляти IP-адресу, ідентифікатори пристрою, взаємодії з рекламою та діагностичні дані для показу неперсоналізованої реклами, оцінки її ефективності й запобігання шахрайству.';
+
+  @override
+  String get privacyBody =>
+      'Гра не збирає персональних даних. Прогрес і налаштування зберігаються на пристрої. Очисти дані застосунку, щоб їх видалити.';
 }

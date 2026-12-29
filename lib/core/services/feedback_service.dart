@@ -33,7 +33,7 @@ class SystemFeedbackService implements FeedbackService {
 
   @override
   Future<void> invalid() async {
-    if (_progress.hapticsEnabled) await HapticFeedback.vibrate();
+    if (_progress.hapticsEnabled) await HapticFeedback.lightImpact();
     await _audio.play(GameSound.invalid, volume: .75);
   }
 

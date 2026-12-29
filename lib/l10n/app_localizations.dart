@@ -576,7 +576,7 @@ abstract class AppLocalizations {
   /// No description provided for @difficultyEasyDesc.
   ///
   /// In en, this message translates to:
-  /// **'No time pressure • fewer coins • more interstitial ads'**
+  /// **'No time pressure • fewer coins'**
   String get difficultyEasyDesc;
 
   /// No description provided for @difficultyNormalDesc.
@@ -1569,6 +1569,24 @@ abstract class AppLocalizations {
   /// **'Hint: -{cost} coins'**
   String hintCost(int cost);
 
+  /// No description provided for @noMovesLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'No moves left'**
+  String get noMovesLeft;
+
+  /// No description provided for @noSolutionLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'No solution left'**
+  String get noSolutionLeft;
+
+  /// No description provided for @deadEndHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can’t finish from this position. Undo your last move or try again.'**
+  String get deadEndHint;
+
   /// No description provided for @noHintAvailable.
   ///
   /// In en, this message translates to:
@@ -1904,6 +1922,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Disable developer mode'**
   String get developerModeDisable;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get privacyPolicy;
+
+  /// No description provided for @aboutUs.
+  ///
+  /// In en, this message translates to:
+  /// **'About us'**
+  String get aboutUs;
+
+  /// No description provided for @aboutStudio.
+  ///
+  /// In en, this message translates to:
+  /// **'We’re the team behind Liquid Sort Puzzle. We make mobile games and communication apps in Canada.'**
+  String get aboutStudio;
+
+  /// No description provided for @otherProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Our other products'**
+  String get otherProducts;
+
+  /// No description provided for @esimstepDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel data and calling'**
+  String get esimstepDescription;
+
+  /// No description provided for @vonuqDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile intercom'**
+  String get vonuqDescription;
+
+  /// No description provided for @icbcDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'BC driving knowledge test prep'**
+  String get icbcDescription;
+
+  /// No description provided for @sendFastMailDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Email marketing automation'**
+  String get sendFastMailDescription;
+
+  /// No description provided for @guidePick.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a tube to pick its top color.'**
+  String get guidePick;
+
+  /// No description provided for @guideEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Now tap an empty tube.'**
+  String get guideEmpty;
+
+  /// No description provided for @guideMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Pour onto the matching color.'**
+  String get guideMatch;
+
+  /// No description provided for @guideGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill each tube with one color.'**
+  String get guideGoal;
+
+  /// No description provided for @hexaDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Hexagon puzzle'**
+  String get hexaDescription;
+
+  /// No description provided for @galaxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Galaxy'**
+  String get galaxy;
+
+  /// No description provided for @ocean.
+  ///
+  /// In en, this message translates to:
+  /// **'Ocean'**
+  String get ocean;
+
+  /// No description provided for @sunset.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunset'**
+  String get sunset;
+
+  /// No description provided for @reportAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Report an ad'**
+  String get reportAd;
+
+  /// No description provided for @adPrivacyOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad privacy options'**
+  String get adPrivacyOptions;
+
+  /// No description provided for @adPrivacyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress and settings stay on your device. Google AdMob may process your IP address, device identifiers, ad interactions and diagnostics to serve and measure non-personalized ads and prevent fraud.'**
+  String get adPrivacyBody;
+
+  /// No description provided for @privacyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The game collects no personal data. Progress and preferences stay on your device. Clear the app data to erase them.'**
+  String get privacyBody;
 }
 
 class _AppLocalizationsDelegate

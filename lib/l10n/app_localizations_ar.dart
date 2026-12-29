@@ -254,8 +254,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get difficultyHard => 'صعب';
 
   @override
-  String get difficultyEasyDesc =>
-      'بدون ضغط وقت • عملات أقل • إعلانات بينية أكثر';
+  String get difficultyEasyDesc => 'بدون ضغط وقت • عملات أقل';
 
   @override
   String get difficultyNormalDesc => 'مؤقت معتدل، ضغط خفيف';
@@ -897,6 +896,16 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get noMovesLeft => 'لا حركات متبقية';
+
+  @override
+  String get noSolutionLeft => 'لم يعد هناك حل';
+
+  @override
+  String get deadEndHint =>
+      'لا يمكن إكمال المرحلة بهذا الترتيب. تراجع عن آخر حركة أو حاول مجددًا.';
+
+  @override
   String get noHintAvailable => 'لا يوجد تلميح مفيد الآن.';
 
   @override
@@ -1143,4 +1152,68 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get developerModeDisable => 'إيقاف وضع المطوّر';
+
+  @override
+  String get privacyPolicy => 'سياسة الخصوصية';
+
+  @override
+  String get aboutUs => 'من نحن';
+
+  @override
+  String get aboutStudio =>
+      'نحن فريق تطوير Liquid Sort Puzzle. نطوّر ألعاب الهواتف وتطبيقات التواصل في كندا.';
+
+  @override
+  String get otherProducts => 'منتجاتنا الأخرى';
+
+  @override
+  String get esimstepDescription => 'الإنترنت والمكالمات أثناء السفر';
+
+  @override
+  String get vonuqDescription => 'الرد على جرس المبنى من الهاتف';
+
+  @override
+  String get icbcDescription =>
+      'الاستعداد لاختبار القيادة النظري في كولومبيا البريطانية';
+
+  @override
+  String get sendFastMailDescription => 'أتمتة التسويق عبر البريد الإلكتروني';
+
+  @override
+  String get guidePick => 'المس أنبوبًا لاختيار اللون العلوي.';
+
+  @override
+  String get guideEmpty => 'المس أنبوبًا فارغًا الآن.';
+
+  @override
+  String get guideMatch => 'اسكب فوق اللون نفسه.';
+
+  @override
+  String get guideGoal => 'املأ كل أنبوب بلون واحد.';
+
+  @override
+  String get hexaDescription => 'لغز السداسيات';
+
+  @override
+  String get galaxy => 'المجرة';
+
+  @override
+  String get ocean => 'المحيط';
+
+  @override
+  String get sunset => 'الغروب';
+
+  @override
+  String get reportAd => 'الإبلاغ عن إعلان';
+
+  @override
+  String get adPrivacyOptions => 'خيارات خصوصية الإعلانات';
+
+  @override
+  String get adPrivacyBody =>
+      'يُحفظ تقدمك وإعداداتك على جهازك. قد يعالج Google AdMob عنوان IP ومعرّفات الجهاز وتفاعلات الإعلانات وبيانات التشخيص لعرض إعلانات غير مخصصة وقياس أدائها ومنع الاحتيال.';
+
+  @override
+  String get privacyBody =>
+      'لا تجمع اللعبة بيانات شخصية. يُحفظ التقدم والإعدادات على جهازك. امسح بيانات التطبيق لحذفها.';
 }

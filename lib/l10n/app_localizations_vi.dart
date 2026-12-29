@@ -256,8 +256,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get difficultyHard => 'Khó';
 
   @override
-  String get difficultyEasyDesc =>
-      'Không áp lực thời gian • ít xu • nhiều quảng cáo xen kẽ';
+  String get difficultyEasyDesc => 'Không áp lực thời gian • ít xu';
 
   @override
   String get difficultyNormalDesc => 'Timer vừa, áp lực nhẹ';
@@ -899,6 +898,16 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get noMovesLeft => 'Hết nước đi';
+
+  @override
+  String get noSolutionLeft => 'Không còn lời giải';
+
+  @override
+  String get deadEndHint =>
+      'Bạn không thể hoàn thành màn này từ đây. Hãy hoàn tác bước vừa rồi hoặc thử lại.';
+
+  @override
   String get noHintAvailable => 'Không có gợi ý hữu ích.';
 
   @override
@@ -1142,4 +1151,67 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get developerModeDisable => 'Tắt chế độ nhà phát triển';
+
+  @override
+  String get privacyPolicy => 'Chính sách quyền riêng tư';
+
+  @override
+  String get aboutUs => 'Giới thiệu';
+
+  @override
+  String get aboutStudio =>
+      'Chúng tôi phát triển trò chơi di động và ứng dụng liên lạc tại Canada.';
+
+  @override
+  String get otherProducts => 'Sản phẩm khác';
+
+  @override
+  String get esimstepDescription => 'Dữ liệu và cuộc gọi khi du lịch';
+
+  @override
+  String get vonuqDescription => 'Liên lạc nội bộ di động';
+
+  @override
+  String get icbcDescription => 'Ôn thi bằng lái xe tại BC';
+
+  @override
+  String get sendFastMailDescription => 'Tự động hóa tiếp thị qua email';
+
+  @override
+  String get guidePick => 'Chạm vào ống để chọn màu trên cùng.';
+
+  @override
+  String get guideEmpty => 'Chạm vào ống trống.';
+
+  @override
+  String get guideMatch => 'Rót lên màu giống nhau.';
+
+  @override
+  String get guideGoal => 'Đổ đầy mỗi ống bằng một màu.';
+
+  @override
+  String get hexaDescription => 'Ghép hình lục giác';
+
+  @override
+  String get galaxy => 'Thiên hà';
+
+  @override
+  String get ocean => 'Đại dương';
+
+  @override
+  String get sunset => 'Hoàng hôn';
+
+  @override
+  String get reportAd => 'Báo cáo quảng cáo';
+
+  @override
+  String get adPrivacyOptions => 'Quyền riêng tư quảng cáo';
+
+  @override
+  String get adPrivacyBody =>
+      'Tiến trình và cài đặt được lưu trên thiết bị. Google AdMob có thể xử lý địa chỉ IP, mã nhận dạng thiết bị, tương tác với quảng cáo và dữ liệu chẩn đoán để hiển thị quảng cáo không cá nhân hóa, đo hiệu quả và ngăn chặn gian lận.';
+
+  @override
+  String get privacyBody =>
+      'Trò chơi không thu thập dữ liệu cá nhân. Tiến độ và tùy chọn lưu trên thiết bị. Xóa dữ liệu ứng dụng để xóa chúng.';
 }

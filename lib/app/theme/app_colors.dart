@@ -9,11 +9,11 @@ abstract final class AppColors {
   static const panelLight = Color(0xF213223B);
   static const periwinkle = Color(0xFF168ED2);
   static const violet = Color(0xFF9229E8);
-  static const cyan = Color(0xFF19C9E3);
+  static const cyan = Color(0xFF52E7FA);
   static const coral = Color(0xFFFF405C);
   static const mint = Color(0xFF4ED778);
   static const text = Color(0xFFF6F7FF);
-  static const textMuted = Color(0xFFA7B0D2);
+  static const textMuted = Color(0xFFCDD1F4);
 }
 
 extension LiquidColorPresentation on LiquidColorId {

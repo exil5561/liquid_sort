@@ -251,7 +251,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get difficultyHard => '어려움';
 
   @override
-  String get difficultyEasyDesc => '시간 압박 없음 • 코인 적음 • 전면 광고 많음';
+  String get difficultyEasyDesc => '시간 압박 없음 • 코인 적음';
 
   @override
   String get difficultyNormalDesc => '보통 타이머, 가벼운 압박';
@@ -872,6 +872,15 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get noMovesLeft => '가능한 이동 없음';
+
+  @override
+  String get noSolutionLeft => '해결 불가';
+
+  @override
+  String get deadEndHint => '이 상태로는 레벨을 완료할 수 없어요. 마지막 이동을 취소하거나 다시 시도하세요.';
+
+  @override
   String get noHintAvailable => '지금 유용한 힌트가 없습니다.';
 
   @override
@@ -1112,4 +1121,67 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get developerModeDisable => '개발자 모드 끄기';
+
+  @override
+  String get privacyPolicy => '개인정보 처리방침';
+
+  @override
+  String get aboutUs => '팀 소개';
+
+  @override
+  String get aboutStudio =>
+      'Liquid Sort Puzzle을 만든 팀입니다. 캐나다에서 모바일 게임과 커뮤니케이션 앱을 개발합니다.';
+
+  @override
+  String get otherProducts => '다른 제품';
+
+  @override
+  String get esimstepDescription => '여행용 데이터 및 통화';
+
+  @override
+  String get vonuqDescription => '모바일 인터폰';
+
+  @override
+  String get icbcDescription => '브리티시컬럼비아주 운전면허 필기시험 대비';
+
+  @override
+  String get sendFastMailDescription => '이메일 마케팅 자동화';
+
+  @override
+  String get guidePick => '시험관을 눌러 맨 위 색을 선택하세요.';
+
+  @override
+  String get guideEmpty => '빈 시험관을 누르세요.';
+
+  @override
+  String get guideMatch => '같은 색 위에 부으세요.';
+
+  @override
+  String get guideGoal => '각 시험관을 한 가지 색으로 채우세요.';
+
+  @override
+  String get hexaDescription => '육각형 퍼즐';
+
+  @override
+  String get galaxy => '은하';
+
+  @override
+  String get ocean => '바다';
+
+  @override
+  String get sunset => '노을';
+
+  @override
+  String get reportAd => '광고 신고';
+
+  @override
+  String get adPrivacyOptions => '광고 개인정보 보호 옵션';
+
+  @override
+  String get adPrivacyBody =>
+      '진행 상황과 설정은 기기에 저장됩니다. Google AdMob은 개인 맞춤이 아닌 광고를 표시하고 성과를 측정하며 사기를 방지하기 위해 IP 주소, 기기 식별자, 광고 상호작용 및 진단 데이터를 처리할 수 있습니다.';
+
+  @override
+  String get privacyBody =>
+      '개인정보를 수집하지 않습니다. 진행 상황과 설정은 기기에 저장되며 앱 데이터를 지우면 삭제됩니다.';
 }

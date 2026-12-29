@@ -256,8 +256,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get difficultyHard => 'Difficile';
 
   @override
-  String get difficultyEasyDesc =>
-      'Nessuna pressione temporale • meno monete • più annunci interstitial';
+  String get difficultyEasyDesc => 'Nessuna pressione temporale • meno monete';
 
   @override
   String get difficultyNormalDesc => 'Timer moderato, pressione leggera';
@@ -913,6 +912,16 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get noMovesLeft => 'Nessuna mossa';
+
+  @override
+  String get noSolutionLeft => 'Nessuna soluzione';
+
+  @override
+  String get deadEndHint =>
+      'Non puoi completare il livello da qui. Annulla l’ultima mossa o riprova.';
+
+  @override
   String get noHintAvailable => 'Nessun suggerimento utile al momento.';
 
   @override
@@ -1162,4 +1171,68 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get developerModeDisable => 'Disattiva modalità sviluppatore';
+
+  @override
+  String get privacyPolicy => 'Informativa sulla privacy';
+
+  @override
+  String get aboutUs => 'Chi siamo';
+
+  @override
+  String get aboutStudio =>
+      'Siamo il team di Liquid Sort Puzzle. Sviluppiamo giochi per dispositivi mobili e app di comunicazione in Canada.';
+
+  @override
+  String get otherProducts => 'Gli altri nostri prodotti';
+
+  @override
+  String get esimstepDescription => 'Dati e chiamate in viaggio';
+
+  @override
+  String get vonuqDescription => 'Citofono su smartphone';
+
+  @override
+  String get icbcDescription =>
+      'Preparazione all’esame di teoria della patente in Columbia Britannica';
+
+  @override
+  String get sendFastMailDescription => 'Automazione del marketing via email';
+
+  @override
+  String get guidePick => 'Tocca un tubo per scegliere il colore in alto.';
+
+  @override
+  String get guideEmpty => 'Ora tocca un tubo vuoto.';
+
+  @override
+  String get guideMatch => 'Versa sullo stesso colore.';
+
+  @override
+  String get guideGoal => 'Riempi ogni tubo con un solo colore.';
+
+  @override
+  String get hexaDescription => 'Puzzle esagonale';
+
+  @override
+  String get galaxy => 'Galassia';
+
+  @override
+  String get ocean => 'Oceano';
+
+  @override
+  String get sunset => 'Tramonto';
+
+  @override
+  String get reportAd => 'Segnala un annuncio';
+
+  @override
+  String get adPrivacyOptions => 'Privacy degli annunci';
+
+  @override
+  String get adPrivacyBody =>
+      'Progressi e impostazioni restano sul dispositivo. Google AdMob può trattare indirizzo IP, identificatori del dispositivo, interazioni con gli annunci e dati diagnostici per mostrare annunci non personalizzati, misurarne il rendimento e prevenire frodi.';
+
+  @override
+  String get privacyBody =>
+      'Il gioco non raccoglie dati personali. Progressi e preferenze restano sul dispositivo. Cancella i dati dell’app per eliminarli.';
 }

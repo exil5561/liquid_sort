@@ -17,11 +17,11 @@ enum GameSound {
   timeout('timeout.wav'),
   complete('complete.wav'),
   glassMove('select.wav'),
-  liquidLanding('pour.wav'),
-  tubeCompleted('complete.wav'),
-  comboIncrease('button.wav'),
-  coinCount('button.wav'),
-  starReveal('complete.wav'),
+  liquidLanding('landing.wav'),
+  tubeCompleted('tube.wav'),
+  comboIncrease('combo.wav'),
+  coinCount('coin.wav'),
+  starReveal('coin.wav'),
   victory('complete.wav');
 
   const GameSound(this.assetName);
@@ -67,10 +67,7 @@ class AudioplayersAudioService implements AudioService {
       usageType: AndroidUsageType.media,
       audioFocus: AndroidAudioFocus.gain,
     ),
-    iOS: AudioContextIOS(
-      category: AVAudioSessionCategory.playback,
-      options: const {AVAudioSessionOptions.mixWithOthers},
-    ),
+    iOS: AudioContextIOS(category: AVAudioSessionCategory.ambient),
   );
 
   /// SFX must not steal focus from BGM.
@@ -93,6 +90,7 @@ class AudioplayersAudioService implements AudioService {
   Future<void>? _readyFuture;
   var _unlocked = false;
   var _musicStarted = false;
+  Future<void>? _starting;
   var _musicDesired = false;
   var _musicPauseDepth = 0;
   var _urgencyStarted = false;
@@ -161,11 +159,9 @@ class AudioplayersAudioService implements AudioService {
   Future<void> unlock() async {
     if (!kIsWeb) {
       _unlocked = true;
-      await _startMusicIfDesired();
       return;
     }
     if (_unlocked) {
-      await _startMusicIfDesired();
       return;
     }
     try {
@@ -198,7 +194,7 @@ class AudioplayersAudioService implements AudioService {
       }
       if (!_unlocked && kIsWeb) return;
       final player = _nextEffectPlayer();
-      unawaited(player.stop());
+      await player.stop();
       await player.play(
         AssetSource(sound.assetPath),
         volume: volume.clamp(0, 1),
@@ -209,8 +205,12 @@ class AudioplayersAudioService implements AudioService {
   }
 
   @override
-  Future<void> startMusic() async {
+  Future<void> startMusic() {
     _musicDesired = true;
+    return _starting ??= _startOnce().whenComplete(() => _starting = null);
+  }
+
+  Future<void> _startOnce() async {
     if (!_musicOn) {
       debugPrint('AudioService: startMusic skipped (music disabled)');
       return;
@@ -218,6 +218,7 @@ class AudioplayersAudioService implements AudioService {
     if (kIsWeb && !_unlocked) return;
     try {
       await _ensureReady();
+      if (!_musicOn || !_musicDesired) return;
       if (!kIsWeb) _unlocked = true;
       final music = _musicPlayer;
       if (music == null) {
@@ -229,20 +230,21 @@ class AudioplayersAudioService implements AudioService {
       if (_musicStarted && !_musicPaused) {
         final state = music.state;
         if (state == PlayerState.playing) return;
-        // Native player was stopped (ads / focus loss) — force replay.
+        // Native player was stopped (audio focus loss) — force replay.
         debugPrint('AudioService: music desired but state=$state, replaying');
       }
 
-      if (_musicStarted && _musicPaused) {
-        await resumeMusic();
-        return;
-      }
-
-      _musicPauseDepth = 0;
+      if (_musicPaused) return;
       await music.setReleaseMode(ReleaseMode.loop);
       await music.setVolume(_musicVolume);
       await music.stop();
+      if (!_musicDesired || !_musicOn || _musicPaused) return;
       await music.play(AssetSource(_musicAsset), volume: _musicVolume);
+      if (!_musicDesired || !_musicOn) {
+        await music.stop();
+        return;
+      }
+      if (_musicPaused) await music.pause();
       _musicStarted = true;
       debugPrint('AudioService: startMusic playing $_musicAsset');
     } catch (error, stack) {
@@ -270,11 +272,10 @@ class AudioplayersAudioService implements AudioService {
 
   @override
   Future<void> resumeMusic() async {
-    if (!_musicDesired || !_musicOn) return;
     if (_musicPauseDepth > 0) {
       _musicPauseDepth -= 1;
     }
-    if (_musicPauseDepth > 0) return;
+    if (_musicPauseDepth > 0 || !_musicDesired || !_musicOn) return;
     if (!_musicStarted) {
       await startMusic();
       return;
@@ -285,7 +286,7 @@ class AudioplayersAudioService implements AudioService {
         await startMusic();
         return;
       }
-      // Ads / system may have stopped the track — resume is not enough.
+      // The system may have stopped the track — resume is not enough.
       if (music.state == PlayerState.stopped ||
           music.state == PlayerState.completed) {
         _musicStarted = false;

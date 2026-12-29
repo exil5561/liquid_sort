@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -124,7 +125,7 @@ class SharedPreferencesProgressRepository
 
   @override
   bool get developerModeEnabled =>
-      _preferences.getBool('developerModeEnabled') ?? false;
+      kDebugMode && (_preferences.getBool('developerModeEnabled') ?? false);
 
   @override
   Future<void> setDeveloperModeEnabled(bool enabled) =>
@@ -230,7 +231,10 @@ class SharedPreferencesProgressRepository
 
   @override
   Future<void> recordLevelFailure(int level) async {
-    await _preferences.setInt('failureCount.$level', failureCountFor(level) + 1);
+    await _preferences.setInt(
+      'failureCount.$level',
+      failureCountFor(level) + 1,
+    );
   }
 
   @override
@@ -334,7 +338,7 @@ class SharedPreferencesProgressRepository
     var streak = 1;
     if (last != null) {
       final lastDay = DateTime(last.year, last.month, last.day);
-      final gap = today.difference(lastDay).inDays;
+      final gap = calendarDayGap(today, lastDay);
       if (gap == 1) {
         streak = (dailyStreak % 7) + 1;
       } else {
@@ -386,3 +390,10 @@ class SharedPreferencesProgressRepository
     }
   }
 }
+
+/// Local midnights can be only 23 hours apart at a daylight-saving change.
+int calendarDayGap(DateTime today, DateTime previous) => DateTime.utc(
+  today.year,
+  today.month,
+  today.day,
+).difference(DateTime.utc(previous.year, previous.month, previous.day)).inDays;

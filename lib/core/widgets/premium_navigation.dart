@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../features/progress/data/progress_repository.dart';
 
 import '../../app/theme/app_colors.dart';
 
@@ -14,7 +17,7 @@ class PremiumBottomItem {
   final VoidCallback onTap;
 }
 
-class PremiumBottomBar extends StatelessWidget {
+class PremiumBottomBar extends ConsumerWidget {
   const PremiumBottomBar({
     super.key,
     required this.items,
@@ -25,16 +28,16 @@ class PremiumBottomBar extends StatelessWidget {
   final int activeIndex;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context, WidgetRef ref) => Container(
     height: 70,
     margin: const EdgeInsets.fromLTRB(14, 6, 14, 12),
     padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 6),
     decoration: BoxDecoration(
       gradient: const LinearGradient(
-        colors: [Color(0xF215223A), Color(0xF2071020)],
+        colors: [Color(0xF02C3269), Color(0xF0151941)],
       ),
       borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: const Color(0xAA42536E)),
+      border: Border.all(color: const Color(0x776F86CF)),
       boxShadow: const [
         BoxShadow(
           color: Color(0x80000612),
@@ -47,11 +50,17 @@ class PremiumBottomBar extends StatelessWidget {
       children: List.generate(items.length, (index) {
         final item = items[index];
         final active = index == activeIndex;
-        final color = active ? AppColors.cyan : const Color(0xFF8D9AB3);
+        final color = active ? AppColors.cyan : const Color(0xFFCFD0EB);
         return Expanded(
           child: InkWell(
             borderRadius: BorderRadius.circular(15),
-            onTap: item.onTap,
+            onTap: () {
+              if (!active &&
+                  ref.read(progressRepositoryProvider).hapticsEnabled) {
+                HapticFeedback.selectionClick();
+              }
+              item.onTap();
+            },
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 180),
               decoration: BoxDecoration(
@@ -68,16 +77,23 @@ class PremiumBottomBar extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(iconFor(item.icon), color: color, size: 23),
+                  Icon(item.icon, color: color, size: 25),
                   const SizedBox(height: 3),
-                  Text(
-                    item.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: color,
-                      fontSize: 9,
-                      fontWeight: active ? FontWeight.w900 : FontWeight.w700,
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        item.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: color,
+                          fontSize: 11,
+                          fontWeight: active
+                              ? FontWeight.w900
+                              : FontWeight.w700,
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -88,11 +104,9 @@ class PremiumBottomBar extends StatelessWidget {
       }),
     ),
   );
-
-  IconData iconFor(IconData icon) => icon;
 }
 
-class PremiumCircleButton extends StatelessWidget {
+class PremiumCircleButton extends ConsumerWidget {
   const PremiumCircleButton({
     super.key,
     required this.icon,
@@ -105,22 +119,27 @@ class PremiumCircleButton extends StatelessWidget {
   final String? tooltip;
 
   @override
-  Widget build(BuildContext context) => Tooltip(
+  Widget build(BuildContext context, WidgetRef ref) => Tooltip(
     message: tooltip ?? '',
     child: InkResponse(
-      onTap: onPressed,
+      onTap: () {
+        if (ref.read(progressRepositoryProvider).hapticsEnabled) {
+          HapticFeedback.selectionClick();
+        }
+        onPressed();
+      },
       radius: 24,
       child: Container(
-        width: 42,
-        height: 42,
+        width: 46,
+        height: 46,
         decoration: BoxDecoration(
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF1A2A43), Color(0xFF091224)],
+            colors: [Color(0xFF444C91), Color(0xFF1E2251)],
           ),
           shape: BoxShape.circle,
-          border: Border.all(color: const Color(0xFF52617A)),
+          border: Border.all(color: const Color(0x998A9AE9)),
           boxShadow: const [
             BoxShadow(
               color: Color(0x6600020B),

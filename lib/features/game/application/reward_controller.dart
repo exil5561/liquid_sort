@@ -96,20 +96,32 @@ class RewardController extends Notifier<LevelResult?> {
     return result;
   }
 
-  Future<int?> doubleReward() async {
+  bool _claiming = false;
+
+  Future<LevelResult?> doubleReward() async {
     final current = state;
-    if (current == null || current.reward.isDoubled) return null;
-    final completed = await ref.read(adServiceProvider).showRewarded();
-    if (!completed) return null;
-    final repository = ref.read(progressRepositoryProvider);
-    final rewardRepository = repository is RewardProgressRepository
-        ? repository as RewardProgressRepository
-        : null;
-    if (rewardRepository != null) {
-      await rewardRepository.grantCoins(current.reward.subtotal);
+    final progress = ref.read(progressRepositoryProvider);
+    if (_claiming ||
+        current == null ||
+        current.reward.isDoubled ||
+        current.reward.subtotal <= 0 ||
+        progress is! RewardProgressRepository) {
+      return null;
     }
-    state = current.copyWith(reward: current.reward.copyWith(isDoubled: true));
-    return state!.reward.totalCoins;
+    _claiming = true;
+    try {
+      final earned = await ref.read(adServiceProvider).showRewarded();
+      if (!earned || !ref.mounted || !identical(state, current)) return null;
+      await (progress as RewardProgressRepository).grantCoins(
+        current.reward.subtotal,
+      );
+      if (!ref.mounted || !identical(state, current)) return null;
+      return state = current.copyWith(
+        reward: current.reward.copyWith(isDoubled: true),
+      );
+    } finally {
+      _claiming = false;
+    }
   }
 
   List<AchievementResult> _achievements({

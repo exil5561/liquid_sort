@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/services/feedback_service.dart';
-import '../../progress/data/progress_repository.dart';
 import '../data/campaign_levels.dart';
 import '../domain/campaign_solver.dart';
 import '../domain/level_definition.dart';
@@ -19,7 +18,15 @@ final gameControllerProvider = NotifierProvider<GameController, GameState>(
   GameController.new,
 );
 
-enum GameFailureReason { time, moveLimit, bomb }
+enum GameFailureReason {
+  time,
+  moveLimit,
+  bomb,
+  noMoves,
+  unsolvable;
+
+  bool get isDeadEnd => this == noMoves || this == unsolvable;
+}
 
 class GameController extends Notifier<GameState> {
   bool _moveCommitted = false;
@@ -39,6 +46,27 @@ class GameController extends Notifier<GameState> {
   );
   LevelDefinition get currentDefinition => _level;
   GameFailureReason? get failureReason => _failureReason;
+  bool get canRecover =>
+      state.status == GameStatus.failed && (_failureReason?.isDeadEnd ?? false);
+
+  CampaignSolver get _solver => CampaignSolver(
+    _level,
+    tubes: state.tubes,
+    moveCount: state.moveCount,
+    heatRemaining: heatUnitsRemaining,
+  );
+
+  // Only a mixed, accessible source can pour into a new empty tube.
+  bool get canUseExtraTubeAtDeadEnd =>
+      canRecover &&
+      !state.extraTubeUsed &&
+      state.tubes.any(
+        (tube) =>
+            !tube.isUniform &&
+            tube.id != _level.valveTubeId &&
+            !isTubeLocked(tube.id) &&
+            !isTubeFrozen(tube.id),
+      );
 
   int get heatUnitsUsed => state.history
       .where((move) => move.evaporated)
@@ -102,14 +130,16 @@ class GameController extends Notifier<GameState> {
       state = state.copyWith(
         selectedTubeId: tubeId,
         hintSourceId: null,
-        hintDestinationId: null,
+        hintDestinationId: state.hintSourceId == tubeId
+            ? state.hintDestinationId
+            : null,
       );
       unawaited(ref.read(feedbackServiceProvider).selection());
       return null;
     }
 
     if (state.selectedTubeId == tubeId) {
-      state = state.copyWith(selectedTubeId: null);
+      state = state.copyWith(selectedTubeId: null, hintDestinationId: null);
       return null;
     }
 
@@ -138,7 +168,7 @@ class GameController extends Notifier<GameState> {
       if (!tapped.isEmpty &&
           !tapped.isCompleted &&
           tapped.id != _level.valveTubeId) {
-        state = state.copyWith(selectedTubeId: tubeId);
+        state = state.copyWith(selectedTubeId: tubeId, hintDestinationId: null);
       }
       return result;
     }
@@ -150,7 +180,6 @@ class GameController extends Notifier<GameState> {
       hintSourceId: null,
       hintDestinationId: null,
     );
-    unawaited(ref.read(feedbackServiceProvider).pour());
     return result;
   }
 
@@ -165,15 +194,11 @@ class GameController extends Notifier<GameState> {
     );
   }
 
-  void finishPourAnimation() {
+  void finishPourAnimation({bool timeExpired = false}) {
     if (!_moveCommitted || state.status != GameStatus.animating) return;
     if (state.isSolved) {
       state = state.copyWith(status: GameStatus.completed);
-      unawaited(
-        ref
-            .read(progressRepositoryProvider)
-            .saveLevelCompleted(state.currentLevel, state.moveCount),
-      );
+      // RewardController persists completion and rewards together.
     } else if (_level.bombTubeId != null &&
         state.moveCount >= _level.bombMoveLimit! &&
         !state.tubes
@@ -185,6 +210,12 @@ class GameController extends Notifier<GameState> {
         state.moveCount >= _level.moveLimit!) {
       _failureReason = GameFailureReason.moveLimit;
       state = state.copyWith(status: GameStatus.failed);
+    } else if (timeExpired) {
+      _failureReason = GameFailureReason.time;
+      state = state.copyWith(status: GameStatus.failed);
+    } else if (_solver.legalMoves().isEmpty) {
+      _failureReason = GameFailureReason.noMoves;
+      state = state.copyWith(status: GameStatus.failed);
     } else {
       state = state.copyWith(status: GameStatus.playing);
     }
@@ -193,7 +224,8 @@ class GameController extends Notifier<GameState> {
   /// Returns `true` when an undo was applied.
   /// Prefer spending a free undo charge when available; otherwise caller pays coins.
   bool undo({bool consumeFreeCharge = true}) {
-    if (state.status != GameStatus.playing || state.history.isEmpty) {
+    if ((state.status != GameStatus.playing && !canRecover) ||
+        state.history.isEmpty) {
       return false;
     }
     final move = state.history.last;
@@ -208,7 +240,9 @@ class GameController extends Notifier<GameState> {
     final nextFree = consumeFreeCharge && state.freeUndosRemaining > 0
         ? state.freeUndosRemaining - 1
         : state.freeUndosRemaining;
+    _failureReason = null;
     state = state.copyWith(
+      status: GameStatus.playing,
       tubes: restored,
       moveCount: move.beforeMoveCount,
       history: state.history.sublist(0, state.history.length - 1),
@@ -228,9 +262,14 @@ class GameController extends Notifier<GameState> {
   }
 
   void addExtraTube() {
-    if (state.status != GameStatus.playing || state.extraTubeUsed) return;
+    if (state.extraTubeUsed ||
+        (state.status != GameStatus.playing && !canUseExtraTubeAtDeadEnd)) {
+      return;
+    }
     unawaited(ref.read(feedbackServiceProvider).button());
+    _failureReason = null;
     state = state.copyWith(
+      status: GameStatus.playing,
       tubes: [
         ...state.tubes,
         TubeModel(id: 'extra-${state.currentLevel}', liquids: const []),
@@ -240,47 +279,45 @@ class GameController extends Notifier<GameState> {
     );
   }
 
-  Future<void> showHint() async {
+  Future<void> showHint({bool tutorial = false}) async {
     if (state.status != GameStatus.playing) return;
-    unawaited(ref.read(feedbackServiceProvider).button());
-    final snapshot = state.tubes;
+    if (!tutorial) {
+      unawaited(ref.read(feedbackServiceProvider).button());
+    }
     state = state.copyWith(
       status: GameStatus.animating,
       selectedTubeId: null,
       hintSourceId: null,
       hintDestinationId: null,
     );
-    SolverMove? hint;
+    final request = state;
+    SolverResult? result;
     try {
-      final solver = CampaignSolver(
-        _level,
-        tubes: snapshot,
-        moveCount: state.moveCount,
-        heatRemaining: heatUnitsRemaining,
-      );
+      final solver = _solver;
       // The web has no isolates, so keep the search short there.
-      final result = kIsWeb
+      result = kIsWeb
           ? solver.solve(maxNodes: 8000)
           : await _solveInBackground(solver);
-      hint = result.moves?.firstOrNull;
     } catch (_) {
-      if (state.status == GameStatus.animating) {
-        state = state.copyWith(status: GameStatus.playing);
-      }
-      unawaited(ref.read(feedbackServiceProvider).invalid());
-      return;
+      // A solver error, like hitting the node cap, cannot prove a loss.
     }
-    if (state.status != GameStatus.animating) return;
+    if (!ref.mounted || !identical(state, request)) return;
+    final hint = result?.moves?.firstOrNull;
     if (hint != null) {
       state = state.copyWith(
         status: GameStatus.playing,
         hintSourceId: hint.source,
         hintDestinationId: hint.destination,
-        hintUses: state.hintUses + 1,
+        hintUses: state.hintUses + (tutorial ? 0 : 1),
       );
+    } else if (result?.exhausted == true) {
+      _failureReason = GameFailureReason.unsolvable;
+      state = state.copyWith(status: GameStatus.failed);
     } else {
       state = state.copyWith(status: GameStatus.playing);
-      unawaited(ref.read(feedbackServiceProvider).invalid());
+      if (!tutorial) {
+        unawaited(ref.read(feedbackServiceProvider).invalid());
+      }
     }
   }
 

@@ -254,8 +254,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get difficultyHard => 'कठिन';
 
   @override
-  String get difficultyEasyDesc =>
-      'समय दबाव नहीं • कम सिक्के • अधिक interstitial विज्ञापन';
+  String get difficultyEasyDesc => 'समय दबाव नहीं • कम सिक्के';
 
   @override
   String get difficultyNormalDesc => 'मध्यम टाइमर, हल्का दबाव';
@@ -898,6 +897,16 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get noMovesLeft => 'कोई चाल नहीं बची';
+
+  @override
+  String get noSolutionLeft => 'कोई हल नहीं बचा';
+
+  @override
+  String get deadEndHint =>
+      'इस स्थिति से लेवल पूरा नहीं हो सकता। पिछली चाल वापस लें या फिर से कोशिश करें।';
+
+  @override
   String get noHintAvailable => 'अभी उपयोगी संकेत नहीं।';
 
   @override
@@ -1142,4 +1151,68 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get developerModeDisable => 'डेवलपर मोड बंद करें';
+
+  @override
+  String get privacyPolicy => 'गोपनीयता नीति';
+
+  @override
+  String get aboutUs => 'हमारे बारे में';
+
+  @override
+  String get aboutStudio =>
+      'हम Liquid Sort Puzzle बनाने वाली टीम हैं। हम कनाडा में मोबाइल गेम और संचार ऐप बनाते हैं।';
+
+  @override
+  String get otherProducts => 'हमारे अन्य उत्पाद';
+
+  @override
+  String get esimstepDescription => 'यात्रा के दौरान डेटा और कॉल';
+
+  @override
+  String get vonuqDescription => 'मोबाइल इंटरकॉम';
+
+  @override
+  String get icbcDescription =>
+      'ब्रिटिश कोलंबिया की ड्राइविंग लिखित परीक्षा की तैयारी';
+
+  @override
+  String get sendFastMailDescription => 'ईमेल मार्केटिंग ऑटोमेशन';
+
+  @override
+  String get guidePick => 'ऊपर का रंग चुनने के लिए ट्यूब पर टैप करें।';
+
+  @override
+  String get guideEmpty => 'अब खाली ट्यूब पर टैप करें।';
+
+  @override
+  String get guideMatch => 'एक जैसे रंग पर डालें।';
+
+  @override
+  String get guideGoal => 'हर ट्यूब को एक रंग से भरें।';
+
+  @override
+  String get hexaDescription => 'षट्कोण पहेली';
+
+  @override
+  String get galaxy => 'आकाशगंगा';
+
+  @override
+  String get ocean => 'महासागर';
+
+  @override
+  String get sunset => 'सूर्यास्त';
+
+  @override
+  String get reportAd => 'विज्ञापन की शिकायत करें';
+
+  @override
+  String get adPrivacyOptions => 'विज्ञापन गोपनीयता विकल्प';
+
+  @override
+  String get adPrivacyBody =>
+      'आपकी प्रगति और सेटिंग डिवाइस पर रहती हैं। गैर-वैयक्तिकृत विज्ञापन दिखाने, उनका प्रदर्शन मापने और धोखाधड़ी रोकने के लिए Google AdMob आपके आईपी पते, डिवाइस आईडी, विज्ञापनों के साथ इंटरैक्शन और निदान डेटा को प्रोसेस कर सकता है।';
+
+  @override
+  String get privacyBody =>
+      'गेम निजी डेटा नहीं लेता। प्रगति और सेटिंग आपके डिवाइस पर रहती हैं। इन्हें हटाने के लिए ऐप डेटा मिटाएँ।';
 }

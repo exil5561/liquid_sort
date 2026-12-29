@@ -254,8 +254,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get difficultyHard => 'Trudny';
 
   @override
-  String get difficultyEasyDesc =>
-      'Bez presji czasu • mniej monet • więcej reklam pełnoekranowych';
+  String get difficultyEasyDesc => 'Bez presji czasu • mniej monet';
 
   @override
   String get difficultyNormalDesc => 'Umiarkowany timer, lekka presja';
@@ -907,6 +906,16 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get noMovesLeft => 'Brak ruchów';
+
+  @override
+  String get noSolutionLeft => 'Brak rozwiązania';
+
+  @override
+  String get deadEndHint =>
+      'Z tej pozycji nie da się ukończyć poziomu. Cofnij ostatni ruch lub spróbuj ponownie.';
+
+  @override
   String get noHintAvailable => 'Brak przydatnej podpowiedzi.';
 
   @override
@@ -1154,4 +1163,68 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get developerModeDisable => 'Wyłącz tryb deweloperski';
+
+  @override
+  String get privacyPolicy => 'Polityka prywatności';
+
+  @override
+  String get aboutUs => 'O nas';
+
+  @override
+  String get aboutStudio =>
+      'Tworzymy Liquid Sort Puzzle. Nasz zespół w Kanadzie opracowuje gry mobilne i aplikacje do komunikacji.';
+
+  @override
+  String get otherProducts => 'Nasze pozostałe produkty';
+
+  @override
+  String get esimstepDescription => 'Internet i rozmowy w podróży';
+
+  @override
+  String get vonuqDescription => 'Domofon w telefonie';
+
+  @override
+  String get icbcDescription =>
+      'Przygotowanie do egzaminu teoretycznego na prawo jazdy w Kolumbii Brytyjskiej';
+
+  @override
+  String get sendFastMailDescription => 'Automatyzacja e-mail marketingu';
+
+  @override
+  String get guidePick => 'Dotknij probówki, by wybrać górny kolor.';
+
+  @override
+  String get guideEmpty => 'Dotknij pustej probówki.';
+
+  @override
+  String get guideMatch => 'Przelej na ten sam kolor.';
+
+  @override
+  String get guideGoal => 'Wypełnij każdą probówkę jednym kolorem.';
+
+  @override
+  String get hexaDescription => 'Układanka z sześciokątów';
+
+  @override
+  String get galaxy => 'Galaktyka';
+
+  @override
+  String get ocean => 'Ocean';
+
+  @override
+  String get sunset => 'Zachód słońca';
+
+  @override
+  String get reportAd => 'Zgłoś reklamę';
+
+  @override
+  String get adPrivacyOptions => 'Prywatność reklam';
+
+  @override
+  String get adPrivacyBody =>
+      'Postępy i ustawienia pozostają na urządzeniu. Google AdMob może przetwarzać adres IP, identyfikatory urządzenia, interakcje z reklamami i dane diagnostyczne, aby wyświetlać niespersonalizowane reklamy, mierzyć ich skuteczność i zapobiegać oszustwom.';
+
+  @override
+  String get privacyBody =>
+      'Gra nie zbiera danych osobowych. Postępy i ustawienia pozostają na urządzeniu. Aby je usunąć, wyczyść dane aplikacji.';
 }
