@@ -1234,6 +1234,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Fortschritt und Einstellungen bleiben auf deinem Gerät. Google AdMob kann IP-Adresse, Gerätekennungen, Anzeigeninteraktionen und Diagnosedaten verarbeiten, um nicht personalisierte Werbung zu schalten, ihre Wirkung zu messen und Betrug zu verhindern.';
 
   @override
+  String get temporarySession =>
+      'Dein Spielstand konnte nicht geladen werden. Du kannst spielen, aber neue Fortschritte werden nicht gespeichert. Öffne das Spiel erneut, um es noch einmal zu versuchen.';
+
+  @override
   String get privacyBody =>
       'Das Spiel erfasst keine persönlichen Daten. Spielstand und Einstellungen bleiben lokal. Lösche die App-Daten, um sie zu entfernen.';
 }

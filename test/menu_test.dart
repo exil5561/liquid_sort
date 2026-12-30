@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,9 +14,77 @@ import 'package:liquid_sort/features/level_selection/presentation/level_selectio
 import 'package:liquid_sort/app/theme/app_theme.dart';
 import 'package:liquid_sort/core/l10n/app_locale.dart';
 import 'package:liquid_sort/l10n/app_localizations.dart';
+import 'package:liquid_sort/main.dart' show loadPreferences;
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  testWidgets('failed storage opens a playable temporary session', (
+    tester,
+  ) async {
+    final prefs = await loadPreferences(
+      open: () async => throw PlatformException(code: 'store-unavailable'),
+    );
+    expect(prefs, isNull);
+    final progress = SharedPreferencesProgressRepository(prefs);
+    await progress.setReducedAnimations(true);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          progressRepositoryProvider.overrideWithValue(progress),
+          audioServiceProvider.overrideWithValue(_FakeAudio()),
+        ],
+        child: const MaterialApp(
+          locale: Locale('tr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: SplashScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle(const Duration(milliseconds: 700));
+    expect(find.textContaining('kaydedilmeyecek'), findsOneWidget);
+    await tester.tap(find.byType(TextButton).last);
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byKey(const ValueKey('campaign-button')), findsOneWidget);
+    await progress.saveLevelCompleted(1, 3);
+    expect(progress.highestUnlockedLevel, 2);
+    expect(progress.completedLevels, {1});
+  });
+
+  testWidgets('a late read never replaces or overwrites existing saves', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({'highestLevel': 97, 'coins': 73});
+    final original = await SharedPreferences.getInstance();
+    final pending = Completer<SharedPreferences>();
+    final loading = loadPreferences(open: () => pending.future);
+    await tester.pump(const Duration(seconds: 4));
+    final temporary = SharedPreferencesProgressRepository(await loading);
+    pending.complete(original);
+    await tester.pump();
+    await temporary.grantCoins(5);
+    await temporary.saveLevelCompleted(1, 3);
+    expect(temporary.coins, 5);
+    expect(original.getInt('coins'), 73);
+    expect(original.getInt('highestLevel'), 97);
+    expect(original.containsKey('completedLevels'), isFalse);
+    expect(await loadPreferences(), same(original));
+  });
+
+  test('malformed preference values do not block valid progress', () async {
+    SharedPreferences.setMockInitialValues({
+      'reducedAnimations': 'invalid',
+      'highestLevel': 9,
+      'completedLevels': ['1', 'oops', '-2', '4'],
+    });
+    final repo = SharedPreferencesProgressRepository(await loadPreferences());
+    expect(repo.reducedAnimations, isFalse);
+    expect(repo.highestUnlockedLevel, 9);
+    expect(repo.completedLevels, {1, 4});
+  });
+
   Future<SharedPreferences> open(
     WidgetTester tester, {
     required Locale locale,

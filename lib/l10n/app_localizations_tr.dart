@@ -1225,6 +1225,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'İlerlemen ve ayarların cihazında saklanır. Google AdMob, kişiselleştirilmemiş reklamlar sunmak, performanslarını ölçmek ve sahtekârlığı önlemek için IP adresini, cihaz tanımlayıcılarını, reklam etkileşimlerini ve tanılama verilerini işleyebilir.';
 
   @override
+  String get temporarySession =>
+      'Kayıtlı oyunun yüklenemedi. Oynayabilirsin ancak bu oturumdaki ilerlemen kaydedilmeyecek. Tekrar denemek için oyunu kapatıp yeniden aç.';
+
+  @override
   String get privacyBody =>
       'Oyun kişisel veri toplamaz. İlerlemen ve tercihlerin cihazında saklanır. Uygulama verilerini silerek kayıtları kaldırabilirsin.';
 }

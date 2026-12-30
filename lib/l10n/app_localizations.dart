@@ -2037,6 +2037,12 @@ abstract class AppLocalizations {
   /// **'Progress and settings stay on your device. Google AdMob may process your IP address, device identifiers, ad interactions and diagnostics to serve and measure non-personalized ads and prevent fraud.'**
   String get adPrivacyBody;
 
+  /// No description provided for @temporarySession.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn’t load your saved game. You can play, but new progress won’t be saved. Reopen the game to try again.'**
+  String get temporarySession;
+
   /// No description provided for @privacyBody.
   ///
   /// In en, this message translates to:

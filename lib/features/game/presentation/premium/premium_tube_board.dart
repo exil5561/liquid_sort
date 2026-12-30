@@ -292,20 +292,12 @@ class _PremiumTubeBoardState extends State<PremiumTubeBoard>
                       '${index + 1}',
                       tubes[index].liquids.length,
                     ),
-                    value: [
-                      if (tubes[index].id == widget.hiddenTubeId)
-                        context.l10n.hiddenLiquid,
-                      for (final color in tubes[index].liquids.reversed.take(
-                        tubes[index].id == widget.hiddenTubeId
-                            ? 1
-                            : tubes[index].capacity,
-                      ))
-                        color.localizedName(context.l10n),
-                      if (widget.lockedTubeId == tubes[index].id)
-                        context.l10n.lockedTube,
-                      if (widget.frozenTubeIds.contains(tubes[index].id))
-                        context.l10n.frozenTube,
-                    ].join(', '),
+                    value: tubes[index].spokenContents(
+                      context.l10n,
+                      hideLowerLiquids: tubes[index].id == widget.hiddenTubeId,
+                      locked: tubes[index].id == widget.lockedTubeId,
+                      frozen: widget.frozenTubeIds.contains(tubes[index].id),
+                    ),
                     child: GestureDetector(
                       key: ValueKey('tube-${tubes[index].id}'),
                       behavior: HitTestBehavior.opaque,

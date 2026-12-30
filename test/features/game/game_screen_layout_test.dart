@@ -15,7 +15,7 @@ import 'package:liquid_sort/features/game/presentation/widgets/game_controls.dar
 import 'package:liquid_sort/features/game/presentation/premium/premium_tube_board.dart';
 import 'package:liquid_sort/features/game/presentation/premium/premium_visuals.dart';
 import 'package:liquid_sort/features/progress/data/progress_repository.dart';
-import 'package:liquid_sort/l10n/app_localizations.dart';
+import 'package:liquid_sort/l10n/l10n_extensions.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Every tube must be fully visible between the header and the buttons, on
@@ -343,6 +343,46 @@ void main() {
         await open(tester, level: level, size: size);
         expect(find.byType(PremiumTubeBoard), findsOneWidget);
         expectTubesVisible(tester, 'level $level at $size');
+      }
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
+  for (final patterns in [true, false]) {
+    testWidgets('tube colours and hidden layers with patterns=$patterns', (
+      tester,
+    ) async {
+      final level = CampaignLevels.all.firstWhere(
+        (level) => level.hiddenTubeId != null,
+      );
+      await open(
+        tester,
+        level: level.number,
+        size: const Size(390, 844),
+        colourPatterns: patterns,
+      );
+      expect(
+        find.byType(PremiumTubeBoard),
+        patterns ? findsNothing : findsOneWidget,
+      );
+      final l = tester.element(find.byType(GameScreen)).l10n;
+      for (final (index, tube) in level.tubes.indexed) {
+        final node = tester.getSemantics(
+          find.byKey(ValueKey('tube-${tube.id}')),
+        );
+        expect(
+          node.label,
+          l.tubeSemantics('${index + 1}', tube.liquids.length),
+        );
+        final hidden = tube.id == level.hiddenTubeId && tube.liquids.length > 1;
+        final visible = hidden ? [tube.topColor!] : tube.liquids.reversed;
+        expect(
+          node.value,
+          [
+            for (final colour in visible) colour.localizedName(l),
+            if (hidden) l.hiddenLiquid,
+          ].join(', '),
+        );
       }
       await tester.pumpWidget(const SizedBox());
     });

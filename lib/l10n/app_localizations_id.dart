@@ -1224,6 +1224,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Progres dan pengaturan tersimpan di perangkat. Google AdMob dapat memproses alamat IP, pengenal perangkat, interaksi iklan dan data diagnostik untuk menampilkan iklan yang tidak dipersonalisasi, mengukur kinerjanya dan mencegah penipuan.';
 
   @override
+  String get temporarySession =>
+      'Progres tersimpan tidak dapat dimuat. Kamu bisa bermain, tetapi progres baru tidak akan disimpan. Buka kembali game untuk mencoba lagi.';
+
+  @override
   String get privacyBody =>
       'Gim tidak mengumpulkan data pribadi. Progres dan pengaturan tersimpan di perangkat. Hapus data aplikasi untuk menghapusnya.';
 }

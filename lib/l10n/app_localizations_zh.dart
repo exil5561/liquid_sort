@@ -1180,6 +1180,9 @@ class AppLocalizationsZh extends AppLocalizations {
       '游戏进度和设置保存在设备上。Google AdMob 可能会处理 IP 地址、设备标识符、广告互动和诊断数据，以展示非个性化广告、衡量广告效果并防止欺诈。';
 
   @override
+  String get temporarySession => '无法加载游戏存档。你可以继续玩，但新的进度不会保存。请重新打开游戏再试。';
+
+  @override
   String get privacyBody => '游戏不收集个人信息。进度与偏好设置保存在设备上，清除应用数据即可删除。';
 }
 
@@ -2359,6 +2362,9 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
       '游戏进度和设置保存在设备上。Google AdMob 可能会处理 IP 地址、设备标识符、广告互动和诊断数据，以展示非个性化广告、衡量广告效果并防止欺诈。';
 
   @override
+  String get temporarySession => '无法加载游戏存档。你可以继续玩，但新的进度不会保存。请重新打开游戏再试。';
+
+  @override
   String get privacyBody => '游戏不收集个人信息。进度与偏好设置保存在设备上，清除应用数据即可删除。';
 }
 
@@ -3536,6 +3542,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   @override
   String get adPrivacyBody =>
       '遊戲進度和設定儲存在裝置上。Google AdMob 可能會處理 IP 位址、裝置識別碼、廣告互動和診斷資料，以顯示非個人化廣告、衡量廣告成效並防止詐欺。';
+
+  @override
+  String get temporarySession => '無法載入遊戲存檔。你可以繼續玩，但不會儲存新的進度。請重新開啟遊戲再試一次。';
 
   @override
   String get privacyBody => '遊戲不收集個人資訊。進度與偏好設定儲存在裝置上，清除應用程式資料即可刪除。';

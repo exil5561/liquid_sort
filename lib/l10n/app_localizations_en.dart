@@ -1226,6 +1226,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Progress and settings stay on your device. Google AdMob may process your IP address, device identifiers, ad interactions and diagnostics to serve and measure non-personalized ads and prevent fraud.';
 
   @override
+  String get temporarySession =>
+      'We couldn’t load your saved game. You can play, but new progress won’t be saved. Reopen the game to try again.';
+
+  @override
   String get privacyBody =>
       'The game collects no personal data. Progress and preferences stay on your device. Clear the app data to erase them.';
 }

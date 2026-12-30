@@ -635,5 +635,6 @@
   "reportAd": "Report an ad",
   "adPrivacyOptions": "Ad privacy options",
   "adPrivacyBody": "Progress and settings stay on your device. Google AdMob may process your IP address, device identifiers, ad interactions and diagnostics to serve and measure non-personalized ads and prevent fraud.",
+  "temporarySession": "We couldn’t load your saved game. You can play, but new progress won’t be saved. Reopen the game to try again.",
   "privacyBody": "The game collects no personal data. Progress and preferences stay on your device. Clear the app data to erase them."
 }

@@ -1230,6 +1230,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Je voortgang en instellingen blijven op je apparaat. Google AdMob kan je IP-adres, apparaat-ID’s, advertentie-interacties en diagnostische gegevens verwerken om niet-gepersonaliseerde advertenties te tonen, de prestaties te meten en fraude te voorkomen.';
 
   @override
+  String get temporarySession =>
+      'Je opgeslagen spel kon niet worden geladen. Je kunt spelen, maar nieuwe voortgang wordt niet opgeslagen. Open het spel opnieuw om het nog eens te proberen.';
+
+  @override
   String get privacyBody =>
       'Het spel verzamelt geen persoonsgegevens. Voortgang en voorkeuren blijven op je apparaat. Wis de appgegevens om ze te verwijderen.';
 }

@@ -1183,5 +1183,9 @@ class AppLocalizationsJa extends AppLocalizations {
       '進行状況と設定は端末に保存されます。Google AdMob は、パーソナライズされていない広告の配信、効果測定、不正防止のため、IP アドレス、端末識別子、広告の操作情報、診断データを処理する場合があります。';
 
   @override
+  String get temporarySession =>
+      'セーブデータを読み込めませんでした。プレイはできますが、新しい進行状況は保存されません。もう一度読み込むにはゲームを開き直してください。';
+
+  @override
   String get privacyBody => '個人情報は収集しません。進行状況と設定は端末内に保存され、アプリのデータを消去すると削除できます。';
 }

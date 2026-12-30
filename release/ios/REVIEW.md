@@ -1,17 +1,23 @@
 # Liquid Sort Puzzle · iOS ön kontrolü
 
-**Karar — İncelemeye gönderim için doğrulama gerekiyor.** Son görülen Apple kaydında 1.0 sürümü hazırlık aşamasında, yapı 4 seçiliydi. Yeni sürümün numarası en az 5 olmalı. [Codemagic](https://codemagic.io/apps) üzerinden gönderilen yapı işlendikten sonra [Apple sürüm sayfasında](https://appstoreconnect.apple.com/apps/6797199854/distribution/ios/version/inflight) kontrol edin.
+**Yapı 5 açılıştan sonra çöktüğü için reddedildi.** Apple’ın mesajı kesin nedeni belirtmiyor. Varsa inceleme ekindeki çökme kaydını yapı 5’in sembolleriyle inceleyin. [Codemagic](https://codemagic.io/apps) son TestFlight numarasını bir artırır. [Apple sürüm sayfasında](https://appstoreconnect.apple.com/apps/6797199854/distribution/ios/version/inflight) cihazda doğrulanan yeni yapıyı seçin.
+
+## Açılış ve erişilebilirlik
+
+- Yeni TestFlight yapısını gerçek cihazda ana ekrandan birkaç kez başlatın. Her denemeden önce uygulamayı tamamen kapatın. Mümkünse ProMotion özellikli bir iPhone’da hem temiz kurulumu hem de kayıtlı oyunun üzerine güncellemeyi deneyin.
+- İlk açılışta menü görünmeli. Motor hatası ekranı, takılı kalan açılış görseli veya beklenmeyen geçici oturum uyarısı görülürse cihaz kaydını inceleyin. Geçici oturumda ilerleme diske yazılmaz ve reklamlar başlatılmaz.
+- VoiceOver ile desenleri açıp kapatın. İki görünümde de tüp numarası, doluluk ve görünen renkler üstten alta okunmalı. Gizli katmanların renkleri açıklanmamalı.
 
 ## Yayın öncesi
 
 1. İmzalı arşivi ve build numarasını doğrulayın. Gerçek iPhone ve iPad üzerinde çevrimdışı açılış, intro, ses, arka plana geçiş, kayıtlar, gölgelendirici ve reklam akışlarını sınayın. Reklam denemelerinde Google test birimlerini kullanın. Son mağaza yapısını Apple'da seçin.
-2. [Google veri açıklamaları](https://developers.google.com/admob/ios/privacy/data-disclosure), [yayımdaki politika](https://taslaktech.com/liquid_sort_puzzle/privacy/), [yerel taslak](privacy/index.html) ve arşivin Privacy Report çıktısını karşılaştırın. App Privacy beyanını doğrulayın. UMP izin mesajlarını AdMob’da hedef bölgelere göre yapılandırıp gerçek cihazda sınayın.
+2. Destek e-postalarının saklanma koşullarını ve üçüncü tarafların veri koruma taahhütlerini doğrulayın. [Güncel metni](privacy/index.html) yayımladıktan sonra [canlı sayfayı](https://taslaktech.com/liquid_sort_puzzle/privacy/) kontrol edin. App Privacy beyanını [Google veri açıklamaları](https://developers.google.com/admob/ios/privacy/data-disclosure) ve arşivin Privacy Report çıktısıyla karşılaştırın. UMP izin mesajlarını ve izni geri alma akışını gerçek cihazda sınayın.
 3. [Mağaza metinleri](metadata/en-CA) ve 16 ekranın kayıt ve sırasını doğrulayın. [İnceleme notları](metadata/review_information/notes.txt) reklam akışlarını açıklar. Header ve Search Results görselleri ayrı vitrin dosyalarıdır. Otomasyon bunları yüklemez. Yaş soruları, destek iletişimi, hedef bölgeler ve varsa Çin ana karası için istenen beyanları kontrol edin.
 4. [app-ads.txt](https://taslaktech.com/app-ads.txt) yayıncı kimliğini içeriyor. Yayından sonra [AdMob kaydını](https://admob.google.com/v2/apps/3799274936/adunits/list) Apple 6797199854 ile eşleştirip [doğrulamayı](https://support.google.com/admob/answer/9675354/app-ads-txt-faq) tamamlayın.
 
 ## Denetim
 
-Flutter 3.41.6 analizinde sorun bulunmadı, 75 test geçti. en-CA metadata denetimi ve bağlantı kontrolü temiz. iOS uygulama kimliği `com.taslaktech.games.liquidsort`. Runner gizlilik dosyası Xcode kaynaklarında, UserDefaults gerekçesi CA92.1. [Apple inceleme kuralları](https://developer.apple.com/app-store/review/guidelines/) ve [gerekli nedenler](https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitypereasons) başvuru kaynaklarıdır.
+Flutter 3.41.6 analizinde sorun bulunmadı, 80 test geçti. Swift sözdizimi ve Info.plist denetlendi. Bu kontroller iOS derlemesini ve gerçek cihaz testini kapsamıyor. en-CA metadata denetimi ve bağlantı kontrolü temiz. iOS uygulama kimliği `com.taslaktech.games.liquidsort`. Runner gizlilik dosyası Xcode kaynaklarında, UserDefaults gerekçesi CA92.1. [Apple inceleme kuralları](https://developer.apple.com/app-store/review/guidelines/) ve [gerekli nedenler](https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitypereasons) başvuru kaynaklarıdır.
 
 Otomatik kod taraması 0 kritik, 3 yüksek ve 4 orta uyarı verdi. İlk üç satır ayrıca doğrulama gerektiren iOS yayın adımlarıdır.
 

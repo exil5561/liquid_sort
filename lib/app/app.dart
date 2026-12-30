@@ -26,7 +26,9 @@ class _LiquidSortAppState extends ConsumerState<LiquidSortApp>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) unawaited(ref.read(adServiceProvider).initialize());
+      if (mounted && ref.read(sharedPreferencesProvider) != null) {
+        unawaited(ref.read(adServiceProvider).initialize());
+      }
     });
   }
 

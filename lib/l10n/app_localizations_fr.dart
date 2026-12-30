@@ -1239,6 +1239,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ta progression et tes réglages restent sur ton appareil. Google AdMob peut traiter ton adresse IP, les identifiants de ton appareil, tes interactions publicitaires et des données de diagnostic pour diffuser des annonces non personnalisées, mesurer leurs performances et prévenir la fraude.';
 
   @override
+  String get temporarySession =>
+      'Impossible de charger ta partie. Tu peux jouer, mais ta nouvelle progression ne sera pas enregistrée. Rouvre le jeu pour réessayer.';
+
+  @override
   String get privacyBody =>
       'Le jeu ne collecte aucune donnée personnelle. Pour effacer la progression et les réglages stockés localement, efface les données de l’appli.';
 }

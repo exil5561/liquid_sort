@@ -6,7 +6,8 @@ import 'app_locale.dart';
 
 const _prefsKey = 'appLocale';
 
-final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
+// Null means this session is isolated from the device's saved game.
+final sharedPreferencesProvider = Provider<SharedPreferences?>((ref) {
   throw StateError('SharedPreferences must be overridden in main.');
 });
 
@@ -29,20 +30,22 @@ class LocaleController extends Notifier<LocalePreference> {
   @override
   LocalePreference build() {
     final prefs = ref.watch(sharedPreferencesProvider);
-    final saved = prefs.getString(_prefsKey);
-    return LocalePreference(overrideLocale: AppLocale.tryParse(saved));
+    final saved = prefs?.get(_prefsKey);
+    return LocalePreference(
+      overrideLocale: saved is String ? AppLocale.tryParse(saved) : null,
+    );
   }
 
   Future<void> setSystemLocale() async {
     final prefs = ref.read(sharedPreferencesProvider);
-    await prefs.remove(_prefsKey);
+    await prefs?.remove(_prefsKey);
     state = const LocalePreference();
   }
 
   Future<void> setLocale(Locale locale) async {
     final prefs = ref.read(sharedPreferencesProvider);
     final code = AppLocale.codeOf(locale);
-    await prefs.setString(_prefsKey, code);
+    await prefs?.setString(_prefsKey, code);
     state = LocalePreference(overrideLocale: locale);
   }
 

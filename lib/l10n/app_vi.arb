@@ -317,5 +317,6 @@
   "reportAd": "Báo cáo quảng cáo",
   "adPrivacyOptions": "Quyền riêng tư quảng cáo",
   "adPrivacyBody": "Tiến trình và cài đặt được lưu trên thiết bị. Google AdMob có thể xử lý địa chỉ IP, mã nhận dạng thiết bị, tương tác với quảng cáo và dữ liệu chẩn đoán để hiển thị quảng cáo không cá nhân hóa, đo hiệu quả và ngăn chặn gian lận.",
+  "temporarySession": "Không thể tải trò chơi đã lưu. Bạn có thể chơi nhưng tiến trình mới sẽ không được lưu. Hãy mở lại trò chơi để thử lại.",
   "privacyBody": "Trò chơi không thu thập dữ liệu cá nhân. Tiến độ và tùy chọn lưu trên thiết bị. Xóa dữ liệu ứng dụng để xóa chúng."
 }

@@ -110,9 +110,10 @@ class SharedPreferencesProgressRepository
         AccessibilityPreferences,
         DifficultyPreferences,
         DeveloperModePreferences {
-  SharedPreferencesProgressRepository(this._preferences);
+  SharedPreferencesProgressRepository(SharedPreferences? preferences)
+    : _preferences = _ProgressStore(preferences);
 
-  final SharedPreferences _preferences;
+  final _ProgressStore _preferences;
 
   /// Campaign size used when developer mode forces a full unlock.
   static const developerUnlockLevel = CampaignLevels.count;
@@ -134,7 +135,9 @@ class SharedPreferencesProgressRepository
   @override
   Set<int> get completedLevels =>
       (_preferences.getStringList('completedLevels') ?? const [])
-          .map(int.parse)
+          .map(int.tryParse)
+          .whereType<int>()
+          .where((level) => level >= 1 && level <= CampaignLevels.count)
           .toSet();
 
   @override
@@ -389,6 +392,39 @@ class SharedPreferencesProgressRepository
       await _preferences.setInt(key, (_preferences.getInt(key) ?? 0) + 1);
     }
   }
+}
+
+// A failed or timed-out read must never let a fresh game overwrite saved data.
+// Keep the same store for the entire session, even if the read later completes.
+class _ProgressStore {
+  _ProgressStore(this._disk);
+
+  final SharedPreferences? _disk;
+  final _session = <String, Object>{};
+
+  T? _read<T>(String key) {
+    final value = _disk?.get(key) ?? _session[key];
+    return value is T ? value : null;
+  }
+
+  int? getInt(String key) => _read<int>(key);
+  bool? getBool(String key) => _read<bool>(key);
+  String? getString(String key) => _read<String>(key);
+  List<String>? getStringList(String key) =>
+      _read<List<Object?>>(key)?.whereType<String>().toList();
+
+  Future<void> _remember(String key, Object value) async {
+    _session[key] = value;
+  }
+
+  Future<void> setBool(String key, bool value) =>
+      _disk?.setBool(key, value) ?? _remember(key, value);
+  Future<void> setInt(String key, int value) =>
+      _disk?.setInt(key, value) ?? _remember(key, value);
+  Future<void> setString(String key, String value) =>
+      _disk?.setString(key, value) ?? _remember(key, value);
+  Future<void> setStringList(String key, List<String> value) =>
+      _disk?.setStringList(key, value) ?? _remember(key, value);
 }
 
 /// Local midnights can be only 23 hours apart at a daylight-saving change.

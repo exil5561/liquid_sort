@@ -415,7 +415,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      l10n.offlineProgressBody,
+                      ref.watch(sharedPreferencesProvider) == null
+                          ? l10n.temporarySession
+                          : l10n.offlineProgressBody,
                       softWrap: true,
                       style: const TextStyle(
                         color: AppColors.textMuted,

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/audio/audio_service.dart';
+import '../../../core/l10n/locale_controller.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../../core/widgets/cosmic_backdrop.dart';
 import '../../../core/widgets/scenes.dart';
@@ -31,6 +32,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     // Ensure BGM is running on home even if splash kick-off was skipped.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      if (ref.read(sharedPreferencesProvider) == null) {
+        showDialog<void>(
+          context: context,
+          builder: (context) => AlertDialog(
+            scrollable: true,
+            content: Text(context.l10n.temporarySession),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(context.l10n.continueLabel),
+              ),
+            ],
+          ),
+        );
+      }
       final audio = ref.read(audioServiceProvider);
       unawaited(audio.unlock());
       unawaited(audio.startMusic());

@@ -1225,6 +1225,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Postępy i ustawienia pozostają na urządzeniu. Google AdMob może przetwarzać adres IP, identyfikatory urządzenia, interakcje z reklamami i dane diagnostyczne, aby wyświetlać niespersonalizowane reklamy, mierzyć ich skuteczność i zapobiegać oszustwom.';
 
   @override
+  String get temporarySession =>
+      'Nie udało się wczytać zapisu gry. Możesz grać, ale nowe postępy nie zostaną zapisane. Otwórz grę ponownie, aby spróbować jeszcze raz.';
+
+  @override
   String get privacyBody =>
       'Gra nie zbiera danych osobowych. Postępy i ustawienia pozostają na urządzeniu. Aby je usunąć, wyczyść dane aplikacji.';
 }

@@ -322,6 +322,7 @@ class TubeBoard extends StatelessWidget {
                 onTap: () => onTubeTap(currentTube.id),
                 child: GlassTubeWidget(
                   tube: beforeTube,
+                  tubeNumber: index + 1,
                   width: tubeWidth,
                   height: tubeHeight,
                   isSelected: selected,

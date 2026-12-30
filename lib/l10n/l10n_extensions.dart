@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../features/game/domain/achievement_result.dart';
 import '../features/game/domain/liquid_color_id.dart';
 import '../features/game/domain/mechanic_intro.dart';
+import '../features/game/domain/tube_model.dart';
 import '../features/settings/domain/game_difficulty.dart';
 import 'app_localizations.dart';
 
@@ -10,6 +11,24 @@ export 'app_localizations.dart';
 
 extension AppLocalizationsX on BuildContext {
   AppLocalizations get l10n => AppLocalizations.of(this);
+}
+
+extension TubeAccessibility on TubeModel {
+  String spokenContents(
+    AppLocalizations l10n, {
+    required bool hideLowerLiquids,
+    required bool locked,
+    required bool frozen,
+  }) {
+    final hidden = hideLowerLiquids && liquids.length > 1;
+    return [
+      for (final color in liquids.reversed.take(hidden ? 1 : liquids.length))
+        color.localizedName(l10n),
+      if (hidden) l10n.hiddenLiquid,
+      if (locked) l10n.lockedTube,
+      if (frozen) l10n.frozenTube,
+    ].join(', ');
+  }
 }
 
 extension MechanicIntroL10n on MechanicIntro {

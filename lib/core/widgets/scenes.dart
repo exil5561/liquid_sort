@@ -42,13 +42,13 @@ final skyProvider = NotifierProvider<SkyController, Sky>(SkyController.new);
 class SkyController extends Notifier<Sky> {
   @override
   Sky build() {
-    final saved = ref.watch(sharedPreferencesProvider).getString('sky');
+    final saved = ref.watch(sharedPreferencesProvider)?.get('sky');
     return Sky.values.where((s) => s.name == saved).firstOrNull ?? Sky.galaxy;
   }
 
   Future<void> choose(Sky sky) async {
     state = sky;
-    await ref.read(sharedPreferencesProvider).setString('sky', sky.name);
+    await ref.read(sharedPreferencesProvider)?.setString('sky', sky.name);
   }
 }
 

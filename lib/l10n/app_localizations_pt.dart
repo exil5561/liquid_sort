@@ -1230,6 +1230,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'O progresso e as definições ficam no dispositivo. O Google AdMob pode tratar o endereço IP, identificadores do dispositivo, interações com anúncios e dados de diagnóstico para apresentar anúncios não personalizados, medir o desempenho e prevenir fraudes.';
 
   @override
+  String get temporarySession =>
+      'Não foi possível carregar o jogo guardado. Podes jogar, mas o novo progresso não será guardado. Volta a abrir o jogo para tentar de novo.';
+
+  @override
   String get privacyBody =>
       'O jogo não recolhe dados pessoais. O progresso e as preferências ficam no dispositivo. Limpe os dados da aplicação para apagá-los.';
 }
@@ -2458,6 +2462,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get adPrivacyBody =>
       'O progresso e as configurações ficam no dispositivo. O Google AdMob pode tratar o endereço IP, identificadores do dispositivo, interações com anúncios e dados de diagnóstico para apresentar anúncios não personalizados, medir o desempenho e prevenir fraudes.';
+
+  @override
+  String get temporarySession =>
+      'Não foi possível carregar o jogo salvo. Você pode jogar, mas o novo progresso não será salvo. Abra o jogo novamente para tentar de novo.';
 
   @override
   String get privacyBody =>

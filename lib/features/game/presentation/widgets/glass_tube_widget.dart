@@ -11,6 +11,7 @@ class GlassTubeWidget extends StatelessWidget {
   const GlassTubeWidget({
     super.key,
     required this.tube,
+    this.tubeNumber,
     required this.width,
     required this.height,
     this.isSelected = false,
@@ -35,6 +36,7 @@ class GlassTubeWidget extends StatelessWidget {
   });
 
   final TubeModel tube;
+  final int? tubeNumber;
   final double width;
   final double height;
   final bool isSelected;
@@ -87,7 +89,15 @@ class GlassTubeWidget extends StatelessWidget {
         completed;
     return Semantics(
       button: true,
-      label: context.l10n.tubeSemantics(tube.id, tube.liquids.length,
+      label: context.l10n.tubeSemantics(
+        tubeNumber?.toString() ?? tube.id,
+        tube.liquids.length,
+      ),
+      value: tube.spokenContents(
+        context.l10n,
+        hideLowerLiquids: hideLowerLiquids,
+        locked: isLocked,
+        frozen: isFrozen,
       ),
       selected: isSelected,
       child: AnimatedContainer(
