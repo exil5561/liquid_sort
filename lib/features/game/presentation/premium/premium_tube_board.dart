@@ -164,25 +164,30 @@ class _PremiumTubeBoardState extends State<PremiumTubeBoard>
       for (var index = 0; index < tubes.length; index++) {
         _motionFor(tubes[index].id).moveTo(layout.positions[index], step);
       }
+      // Read the pour outside the loop; see [_BoardPainter.paint].
       final pour = _pourFor(layout);
+      String? sourceId;
+      String? fillingId;
+      double? pourX;
+      if (pour != null) {
+        sourceId = pour.move.sourceTubeId;
+        pourX = pour.pose.lip.dx;
+        if (pour.pose.isStreaming) fillingId = tubes[pour.receiver].id;
+      }
       for (final tube in tubes) {
-        final isSource = pour?.move.sourceTubeId == tube.id;
         final motion = _motionFor(tube.id);
         motion.advance(
           step,
           width: layout.geometry.size.width,
           selected: widget.gameState.selectedTubeId == tube.id,
-          carriedX: isSource
-              ? pour!.pose.lip.dx
+          carriedX: sourceId == tube.id
+              ? pourX
               : motion.isSliding
               ? motion.place!.dx
               : null,
           frozen: widget.frozenTubeIds.contains(tube.id),
           locked: widget.lockedTubeId == tube.id,
-          filling:
-              pour != null &&
-              pour.pose.isStreaming &&
-              tubes[pour.receiver].id == tube.id,
+          filling: fillingId == tube.id,
           shaking:
               widget.invalidTubeId == tube.id &&
               widget.shakeAnimation.value < 1,
@@ -550,12 +555,24 @@ class _BoardPainter extends CustomPainter {
         TubeDecor.rail(canvas, row, _width, _time);
       }
     }
-    for (var index = 0; index < tubes.length; index++) {
-      if (index != pour?.source) _paintPool(canvas, index);
+    // Without a pour, never enter a loop that reads one. The iOS release
+    // compiler moves such reads ahead of the loop, past any null check inside
+    // it, which crashed the app as soon as a level opened.
+    if (pour == null) {
+      for (var index = 0; index < tubes.length; index++) {
+        _paintPool(canvas, index);
+      }
+      for (var index = 0; index < tubes.length; index++) {
+        _paintTube(canvas, index, null);
+      }
+      return;
     }
     for (var index = 0; index < tubes.length; index++) {
-      if (index == pour?.source) continue;
-      final streaming = pour != null && pour.pose.isStreaming;
+      if (index != pour.source) _paintPool(canvas, index);
+    }
+    final streaming = pour.pose.isStreaming;
+    for (var index = 0; index < tubes.length; index++) {
+      if (index == pour.source) continue;
       final enters = streaming && index == pour.destination;
       final lands = streaming && index == pour.receiver;
       if (!enters && !lands) {
@@ -586,7 +603,7 @@ class _BoardPainter extends CustomPainter {
       }
       if (lands) _paintSplash(canvas, pour);
     }
-    if (pour != null) _paintTube(canvas, pour.source, pour);
+    _paintTube(canvas, pour.source, pour);
   }
 
   void _paintShelf(Canvas canvas, Rect row) {
